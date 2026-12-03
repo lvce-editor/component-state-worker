@@ -15,8 +15,8 @@ export const test: Test = async ({ ActivityBar, ComponentState, Developer, Edito
   await Extension.addWebExtension(uri)
   await ActivityBar.toggleActivityBarItem('sample.views.stateful')
 
-  const count = Locator('text=Extension count: 1')
-  await expect(count).toBeVisible()
+  const extensionViewContent = Locator('.ExtensionView', { hasText: 'Extension count:' })
+  await expect(extensionViewContent).toHaveText('Extension count: 1')
 
   const components = await ComponentState.getComponents()
   const extensionView = components.find((component) => component.moduleId === 'ExtensionView' && component.editable)
@@ -42,10 +42,8 @@ export const test: Test = async ({ ActivityBar, ComponentState, Developer, Edito
 
   await Editor.setJsonAsText({ ...state, count: 2 })
 
-  const updatedCount = Locator('text=Extension count: 2')
-  await expect(updatedCount).toBeVisible()
-  const updatedState = await ComponentState.getState<ExtensionViewState>(extensionView.uid)
-  const { count: finalCount } = updatedState
+  await expect(extensionViewContent).toHaveText('Extension count: 2')
+  const { count: finalCount } = await ComponentState.getState<ExtensionViewState>(extensionView.uid)
   if (finalCount !== 2) {
     throw new Error(`Expected extension view count to be 2, got ${finalCount}`)
   }

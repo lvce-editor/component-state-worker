@@ -1,6 +1,12 @@
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 
-export const renderEventListeners = (): readonly any[] => [
+export interface RenderedEventListener {
+  readonly name: number
+  readonly params: readonly string[]
+  readonly preventDefault?: boolean
+}
+
+export const renderEventListeners = (): readonly RenderedEventListener[] => [
   {
     name: DomEventListenerFunctions.HandleClick,
     params: ['handleClick', 'event.currentTarget.dataset.uid'],

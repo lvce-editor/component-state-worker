@@ -29,7 +29,7 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await expect(editor).toBeVisible()
   const state = await Editor.getTextAsJson()
   const { columnCount, components: viewComponents, loaded, uid } = state
-  if (uid !== component.uid || !Array.isArray(viewComponents) || typeof columnCount !== 'number' || typeof loaded !== 'boolean') {
+  if (typeof columnCount !== 'number' || typeof loaded !== 'boolean' || uid !== component.uid || !Array.isArray(viewComponents)) {
     throw new Error(`Expected the ComponentState view state for uid ${component.uid}, got ${JSON.stringify(state)}`)
   }
   await Editor.setJsonAsText({ ...state, columnCount: columnCount + 1 })
