@@ -69,7 +69,7 @@ jobs:
         with:
           name: firefox-traces-${{ matrix.os }}
           path: packages/e2e/renderer-worker-traces/
-          if-no-files-found: ignore
+          if-no-files-found: error
       #- name: e2e webkit
       # Playwright's Windows WebKit worker does not expose OffscreenCanvas.
       # if: runner.os != 'Windows'

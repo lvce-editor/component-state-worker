@@ -26,8 +26,7 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Fi
   const editor = Locator('.Editor')
   await expect(selectedTabTitle).toHaveText(`${explorer.uid}.json`)
   await expect(editor).toBeVisible()
-  const state = await Editor.getTextAsJson()
-  const { uid } = state
+  const { uid } = await Editor.getTextAsJson()
   if (uid !== explorer.uid) {
     throw new Error(`Expected state uid ${explorer.uid}, got ${uid}`)
   }

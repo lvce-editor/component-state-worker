@@ -51,7 +51,7 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
 
   const state = await Editor.getTextAsJson()
   await Editor.setDeltaY(120)
-  const firstVisibleLine = Locator('.Editor .LineNumber').first()
+  const firstVisibleLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstVisibleLine).toBeVisible()
   await expect(firstVisibleLine).toHaveText('7')
   await Command.execute('ComponentState.setState', explorer.uid, state)
@@ -70,6 +70,6 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   if (updatedState.focusedIndex !== 0) {
     throw new Error(`Expected Explorer focusedIndex to be 0, got ${updatedState.focusedIndex}`)
   }
-  const firstExplorerTreeItem = Locator('.Explorer .TreeItem').first()
+  const firstExplorerTreeItem = Locator('.Explorer .TreeItem').nth(0)
   await expect(firstExplorerTreeItem).toHaveId('TreeItemActive')
 }

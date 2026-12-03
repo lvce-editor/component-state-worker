@@ -18,12 +18,12 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     throw new Error('Expected a live Explorer component')
   }
   await Main.openUri(`live-component-state:///${explorer.uid}.json`)
-  const firstEditorLineNumber = Locator('.Editor .LineNumber').first()
+  const firstEditorLineNumber = Locator('.Editor .LineNumber').nth(0)
   await expect(firstEditorLineNumber).toBeVisible()
   const selections = [2, 1, 2, 3]
   await Command.execute('GetActiveEditor.setSelections', selections)
   await Editor.setDeltaY(120)
-  const firstLine = Locator('.Editor .LineNumber').first()
+  const firstLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstLine).toHaveText('7')
   for (const focusedIndex of [1, 0, 1]) {
     const state = await Command.execute('ComponentState.getState', explorer.uid)

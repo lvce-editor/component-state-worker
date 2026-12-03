@@ -1,6 +1,6 @@
 import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.component-state-show-dom-problems'
+export const name = 'viewlet.component-state-show-dom-disabled'
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()

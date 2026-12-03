@@ -1,6 +1,7 @@
 import type { ComponentStateViewState } from '../ComponentStateViewState/ComponentStateViewState.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 
-export const renderDragData = (newState: ComponentStateViewState): readonly any[] => {
+export const renderDragData = (newState: ComponentStateViewState): RenderCommand => {
   const { dragUri, uid } = newState
   const items = dragUri
     ? [

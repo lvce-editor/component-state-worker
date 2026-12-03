@@ -14,7 +14,13 @@ export const getMenuEntries = (
     readonly heapSnapshotAvailable?: boolean
     readonly savedStateAvailable?: boolean
   },
-): readonly any[] => [
+): readonly {
+  readonly args: readonly [number]
+  readonly command: string
+  readonly flags: number
+  readonly id: string
+  readonly label: string
+}[] => [
   {
     args: [componentUid],
     command: 'ComponentState.copyState',
