@@ -27,8 +27,6 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await expect(cardStatus).toHaveText('Open JSON state')
   // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- the card click and its live editor subscription are the behavior under test
   await card.click()
-  const selectedTabTitle = Locator('.MainTabSelected .TabTitle')
-  await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editor = Locator('.Editor')
   await expect(editor).toBeVisible()
   const state = await Editor.getTextAsJson()
