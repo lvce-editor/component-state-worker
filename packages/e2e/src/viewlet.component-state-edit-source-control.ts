@@ -11,9 +11,9 @@ export const name = 'viewlet.component-state-edit-source-control'
 export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extension, FileSystem, Locator, Main, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, 'content')
-  await Workspace.setUri(tmpDir)
   const extensionUri = new URL('../fixtures/sample.source-control-save-badge', import.meta.url).href
   await Extension.addWebExtension(extensionUri)
+  await Workspace.setUri(tmpDir)
   await Extension.enableWorkspace('sample.source-control-save-badge')
   await ActivityBar.handleExtensionsChanged()
   const activationResult = await Command.execute('ExtensionManagement.activateByEvent', 'onSourceControl:memfs', '', 0)

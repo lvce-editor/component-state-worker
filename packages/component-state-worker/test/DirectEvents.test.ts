@@ -46,6 +46,7 @@ test('serializes mutations, recovers from command failure and ignores disposed w
     'ComponentState.last': States.wrapCommand((state) => ({ ...state, testValue: 'last' })),
     'ComponentState.wait': States.wrapCommand(async (state) => {
       await promise
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- this test command deliberately awaits before returning to check that the registry serializes commands
       return { ...state, testValue: 'first' }
     }),
   })

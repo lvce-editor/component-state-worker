@@ -32,6 +32,7 @@ const queueDirect = async (
     return [...workerCommands, ['Viewlet.commitPending', uid, transactionId]]
   } catch (error) {
     const current = States.get(uid)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the view can be disposed while Viewlet.queueCommands is pending, so get() can return undefined here
     if (current?.oldState === renderedState) {
       States.set(uid, oldState, current.newState, current.scheduledState)
     }
