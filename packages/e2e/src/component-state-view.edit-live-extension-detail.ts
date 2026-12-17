@@ -4,9 +4,9 @@ import { waitForState } from './_waitForState.ts'
 
 export const name = 'component-state-view.edit-live-extension-detail'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, ExtensionDetail, Locator, Settings }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, ExtensionDetail, Layout, Locator, Settings }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Command.execute('Layout.handleExtensionsChanged')
+  await Layout.handleExtensionsChanged()
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await ExtensionDetail.open('builtin.language-features-json')
   const extensionName = Locator('.ExtensionDetailName')

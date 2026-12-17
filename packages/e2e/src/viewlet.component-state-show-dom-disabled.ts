@@ -2,16 +2,16 @@ import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.component-state-show-dom-disabled'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main }) => {
+export const test: Test = async ({ ComponentState, Developer, Editor, expect, FileSystem, KeyBoard, Locator, Main, Panel }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/context-menu.txt`
   await FileSystem.writeFile(uri, 'Keep this editor open')
   await Main.openUri(uri)
-  await Command.execute('Layout.showPanel', 'Problems')
+  await Panel.open('Problems')
   const problemsView = Locator('.Problems')
   await expect(problemsView).toBeVisible()
-  await Command.execute('Developer.openComponentState')
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly (ComponentInfo & {
+  await Developer.openComponentState()
+  const components = (await ComponentState.getComponents()) as readonly (ComponentInfo & {
     readonly domAvailable: boolean
   })[]
   const component = components.find((item) => item.moduleId === 'Problems')

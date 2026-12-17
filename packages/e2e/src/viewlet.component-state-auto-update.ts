@@ -8,19 +8,19 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-auto-update'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, expect, FileSystem, Locator, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, 'content')
   await Workspace.setUri(tmpDir)
   await Command.execute('Layout.showSideBar', 'Explorer')
   const explorerView = Locator('.Explorer')
   await expect(explorerView).toBeVisible()
-  await Command.execute('Developer.openComponentState')
+  await Developer.openComponentState()
   const view = Locator('.ComponentStateView')
   await expect(view).toBeVisible()
 
   const assertComponents = async (): Promise<readonly ComponentInfo[]> => {
-    const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+    const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
     const editableComponents = components.filter((component) => component.editable)
     if (editableComponents.length === 0) {
       throw new Error('Expected live components without manually refreshing')
@@ -49,7 +49,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
 
   await Command.execute('Layout.openSecondarySideBarViewlet', 'Explorer')
   await expect(view).toHaveCount(0)
-  await Command.execute('Developer.openComponentState')
+  await Developer.openComponentState()
   await expect(view).toBeVisible()
   await assertComponents()
 

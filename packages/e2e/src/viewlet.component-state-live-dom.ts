@@ -4,7 +4,7 @@ import { waitForState } from './_waitForState.ts'
 
 export const name = 'viewlet.component-state-live-dom'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
     { content: 'first', uri: `${tmpDir}/a.txt` },
@@ -16,7 +16,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const secondItem = Locator('.Explorer .TreeItem[aria-label="b.txt"]')
   await expect(firstItem).toBeVisible()
   await expect(secondItem).toBeVisible()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await ComponentState.getComponents()
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -25,8 +25,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   await Main.openUri(uri)
 
   for (const focusedIndex of [1, 0, 1]) {
-    const state = await Command.execute('ComponentState.getState', explorer.uid)
-    await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex })
+    const state = await ComponentState.getState(explorer.uid)
+    await ComponentState.setState(explorer.uid, { ...state, focusedIndex })
     await waitForState(
       async () => {
         const document = await Command.execute('GetActiveEditor.getTextDocument')
@@ -48,8 +48,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   if (JSON.stringify(previewFile) !== JSON.stringify(preview)) {
     throw new Error('The virtual DOM file must reflect the displayed preview')
   }
-  const state = await Command.execute('ComponentState.getState', explorer.uid)
-  await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex: 0 })
+  const state = await ComponentState.getState(explorer.uid)
+  await ComponentState.setState(explorer.uid, { ...state, focusedIndex: 0 })
   await expect(firstItem).toBeVisible()
   await expect(secondItem).toBeVisible()
   await expect(firstItem).toHaveId('TreeItemActive')

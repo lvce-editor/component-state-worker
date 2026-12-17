@@ -2,7 +2,7 @@ import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.component-state-live-dom-edit'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
     { content: 'first', uri: `${tmpDir}/a.txt` },
@@ -13,7 +13,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Command.execute('Layout.showSideBar', 'Explorer')
   const firstItem = Locator('.Explorer .TreeItem[aria-label="a.txt"]')
   await expect(firstItem).toBeVisible()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await ComponentState.getComponents()
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -38,9 +38,9 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Main.save()
   await expect(editedExplorer).toBeVisible()
 
-  const state = await Command.execute('ComponentState.getState', explorer.uid)
+  const state = await ComponentState.getState(explorer.uid)
   const { focusedIndex } = state
-  await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex: focusedIndex === 0 ? 1 : 0 })
+  await ComponentState.setState(explorer.uid, { ...state, focusedIndex: focusedIndex === 0 ? 1 : 0 })
   await expect(firstItem).toBeVisible()
   const editedDomView = Locator('.LiveEditedDom')
   await expect(editedDomView).toBeHidden()

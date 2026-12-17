@@ -5,9 +5,9 @@ export const name = 'component-state-view.edit-live-simple-browser'
 // The standard e2e runner is browser-only; this view requires Electron WebContentsView.
 export const skip = 1
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Settings }) => {
+export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, Preview, Settings }) => {
   await Settings.update({ 'editor.fontFamily': 'monospace' })
-  await Command.execute('Layout.showPreview', 'simple-browser://')
+  await Preview.open('simple-browser://')
   const browser = Locator('.SimpleBrowser')
   await expect(browser).toBeVisible()
   await Developer.openComponentState()

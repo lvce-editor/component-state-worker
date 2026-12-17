@@ -9,13 +9,14 @@ export const test: Test = async ({
   Editor,
   expect,
   FileSystem,
+  Layout,
   Locator,
   Settings,
   SideBar,
   Workspace,
 }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Command.execute('Layout.handleExtensionsChanged')
+  await Layout.handleExtensionsChanged()
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, 'content')

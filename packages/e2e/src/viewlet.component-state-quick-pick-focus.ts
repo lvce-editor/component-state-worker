@@ -4,7 +4,7 @@ import { waitForState } from './_waitForState.ts'
 
 export const name = 'viewlet.component-state-quick-pick-focus'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, QuickPick, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, expect, FileSystem, Locator, Main, QuickPick, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
     { content: 'first', uri: `${tmpDir}/a.txt` },
@@ -12,8 +12,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   ])
   await Workspace.setUri(tmpDir)
   await Command.execute('Layout.showSideBar', 'Explorer')
-  await Command.execute('Developer.openComponentState')
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  await Developer.openComponentState()
+  const components = await ComponentState.getComponents()
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -25,7 +25,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   await Command.execute('QuickPick.showCommands')
   const input = Locator('#QuickPick .InputBox')
   await expect(input).toBeFocused()
-  const editorComponents = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const editorComponents = await ComponentState.getComponents()
   const editor = editorComponents.find((component) => component.moduleId === 'Editor' || component.moduleId === 'EditorText')
   if (!editor) {
     throw new Error('Expected an editor component')
@@ -34,7 +34,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   await expect(input).toBeFocused()
 
   for (const focusedIndex of [1, 0, 1]) {
-    const state = await Command.execute('ComponentState.getState', explorer.uid)
+    const state = await ComponentState.getState(explorer.uid)
     await FileSystem.writeFile(uri, JSON.stringify({ ...state, focused: true, focusedIndex }))
     await waitForState(
       async () => {
@@ -48,7 +48,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
     await expect(input).toBeFocused()
   }
   // Flush the edited state through the same save path before checking focus again.
-  await Command.execute('Main.save')
+  await Main.save()
   await expect(input).toBeFocused()
   await QuickPick.setValue('>Developer')
   await expect(input).toHaveValue('>Developer')

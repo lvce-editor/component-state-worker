@@ -10,9 +10,22 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-explorer'
 
-export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({
+  Command,
+  ComponentState,
+  Developer,
+  Editor,
+  expect,
+  Explorer,
+  FileSystem,
+  Layout,
+  Locator,
+  Main,
+  Settings,
+  Workspace,
+}) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Command.execute('Layout.handleExtensionsChanged')
+  await Layout.handleExtensionsChanged()
   await Settings.update({ 'editor.fontFamily': 'monospace', 'editor.lineNumbers': 'on' })
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -25,11 +38,11 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   const secondFile = Locator('.Explorer .TreeItem[aria-label="b.txt"]')
   await expect(secondFile).toBeVisible()
 
-  await Command.execute('Developer.openComponentState')
+  await Developer.openComponentState()
   const componentView = Locator('.ComponentStateView')
   await expect(componentView).toBeVisible()
 
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer || !explorer.editable) {
     throw new Error(`Expected an editable Explorer component, got ${JSON.stringify(components)}`)
@@ -54,7 +67,7 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   const firstVisibleLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstVisibleLine).toBeVisible()
   await expect(firstVisibleLine).toHaveText('7')
-  await Command.execute('ComponentState.setState', explorer.uid, state)
+  await ComponentState.setState(explorer.uid, state)
   await waitForState(
     () => Editor.getTextAsJson(),
     ({ focusedIndex }) => focusedIndex === 1,
@@ -66,7 +79,7 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   await Editor.setJsonAsText({ ...state, focusedIndex: 0 })
   await Main.save()
 
-  const updatedState = await Command.execute('ComponentState.getState', explorer.uid)
+  const updatedState = await ComponentState.getState(explorer.uid)
   if (updatedState.focusedIndex !== 0) {
     throw new Error(`Expected Explorer focusedIndex to be 0, got ${updatedState.focusedIndex}`)
   }

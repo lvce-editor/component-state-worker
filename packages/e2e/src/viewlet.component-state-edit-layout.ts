@@ -8,9 +8,9 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-layout'
 
-export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => {
-  await Command.execute('Developer.openComponentState')
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, Main }) => {
+  await Developer.openComponentState()
+  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Layout')
   if (!component?.editable) {
     throw new Error(`Expected an editable Layout component, got ${JSON.stringify(components)}`)
@@ -30,7 +30,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   await Editor.setJsonAsText({ ...state, sideBarWidth: 320, statusBarVisible: false })
   await Main.save()
 
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await ComponentState.getState(component.uid)
   if (updatedState.sideBarWidth !== 320 || updatedState.statusBarVisible !== false) {
     throw new Error('Expected Layout state edits to update sidebar width and status bar visibility')
   }

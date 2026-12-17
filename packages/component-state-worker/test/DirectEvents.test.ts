@@ -4,12 +4,10 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 
 const directState: { commands: Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>> } = { commands: {} }
 const processInvoke = jest.fn<(...args: readonly unknown[]) => Promise<unknown>>()
-const createRpc = jest.fn(
-  async (options: Readonly<{ commandMap: Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>> }>) => {
-    directState.commands = options.commandMap
-    return { invoke: processInvoke }
-  },
-)
+const createRpc = jest.fn(async (options: Readonly<{ commandMap: Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>> }>) => {
+  directState.commands = options.commandMap
+  return { invoke: processInvoke }
+})
 
 jest.unstable_mockModule('@lvce-editor/rpc', () => ({
   LazyTransferMessagePortRpcParent: { create: async (): Promise<unknown> => ({ invoke: processInvoke }) },

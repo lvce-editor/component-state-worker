@@ -10,12 +10,12 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-settings'
 
-export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, Main }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, KeyBoard, Locator, Main }) => {
   await Command.execute('Preferences.openSettingsUi')
   const settingsView = Locator('.Settings')
   await expect(settingsView).toBeVisible()
-  await Command.execute('Developer.openComponentState')
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  await Developer.openComponentState()
+  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Settings')
   if (!component?.editable) {
     throw new Error(`Expected an editable Settings component, got ${JSON.stringify(components)}`)
@@ -36,7 +36,7 @@ export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, M
   await Editor.setJsonAsText({ ...state, searchValue: 'editor' })
   await Main.save()
 
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await ComponentState.getState(component.uid)
   if (updatedState.searchValue !== 'editor') {
     throw new Error(`Expected Settings search value to update, got ${updatedState.searchValue}`)
   }
@@ -53,7 +53,7 @@ export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, M
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise live updates from the Settings input
   await searchInput.type('font')
   await waitForState(
-    async () => Command.execute('ComponentState.getState', component.uid),
+    async () => ComponentState.getState(component.uid),
     (value) => value.searchValue === 'font',
     'Settings state to refresh after UI interaction',
   )

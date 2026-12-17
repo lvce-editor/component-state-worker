@@ -120,16 +120,13 @@ test('recognizes fileIconCache inside nested objects', () => {
   })
 })
 
-test.each(['', 'icons', 'FileIconCache', 'fileIconCacheExtra'])(
-  'infers ordinary object properties for property name %j',
-  (propertyName) => {
-    expect(CreateValueSchema.createValueSchema({ file: '/file.svg' }, propertyName)).toEqual({
-      additionalProperties: true,
-      properties: { file: { type: 'string' } },
-      type: 'object',
-    })
-  },
-)
+test.each(['', 'icons', 'FileIconCache', 'fileIconCacheExtra'])('infers ordinary object properties for property name %j', (propertyName) => {
+  expect(CreateValueSchema.createValueSchema({ file: '/file.svg' }, propertyName)).toEqual({
+    additionalProperties: true,
+    properties: { file: { type: 'string' } },
+    type: 'object',
+  })
+})
 
 test.each([
   { type: 'null', value: null },

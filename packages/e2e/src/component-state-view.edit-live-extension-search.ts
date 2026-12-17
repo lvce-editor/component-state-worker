@@ -4,9 +4,9 @@ import { waitForState } from './_waitForState.ts'
 
 export const name = 'component-state-view.edit-live-extension-search'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, ExtensionSearch, Locator, Settings }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, ExtensionSearch, Layout, Locator, Settings }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Command.execute('Layout.handleExtensionsChanged')
+  await Layout.handleExtensionsChanged()
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await ExtensionSearch.open()
   const searchInput = Locator('.Extensions [name="extensions"]')

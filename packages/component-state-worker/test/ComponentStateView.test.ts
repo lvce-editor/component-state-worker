@@ -133,10 +133,7 @@ test('refreshes component state sizes once for the refreshed component list', as
 
 test('refreshes the live component list', async () => {
   const initialComponents = [{ displayName: 'Explorer', domAvailable: true, editable: true, moduleId: 'Explorer', uid: 9 }]
-  const refreshedComponents = [
-    ...initialComponents,
-    { displayName: 'Search', domAvailable: true, editable: true, moduleId: 'Search', uid: 10 },
-  ]
+  const refreshedComponents = [...initialComponents, { displayName: 'Search', domAvailable: true, editable: true, moduleId: 'Search', uid: 10 }]
   jest.mocked(RendererWorker.invoke).mockResolvedValue(refreshedComponents)
   jest.mocked(RendererWorker.getPreference).mockResolvedValue(false)
   create(7, 1, 2, 300, 400)
@@ -350,24 +347,14 @@ test('opens the selected component DOM uri', async () => {
   create(7, 0, 0, 100, 100)
   const state = ComponentStateViewStates.get(7).newState
   await expect(showDom(state, 0.25)).resolves.toBe(state)
-  expect(RendererWorker.invoke).toHaveBeenCalledWith(
-    'Application.executeForView',
-    7,
-    'Main.openUri',
-    'live-component-state:///dom/0.25.json',
-  )
+  expect(RendererWorker.invoke).toHaveBeenCalledWith('Application.executeForView', 7, 'Main.openUri', 'live-component-state:///dom/0.25.json')
 })
 
 test('opens the selected saved-state uri', async () => {
   create(7, 0, 0, 100, 100)
   const state = ComponentStateViewStates.get(7).newState
   await expect(showSavedState(state, 0.25)).resolves.toBe(state)
-  expect(RendererWorker.invoke).toHaveBeenCalledWith(
-    'Application.executeForView',
-    7,
-    'Main.openUri',
-    'live-component-state:///saved/0.25.json',
-  )
+  expect(RendererWorker.invoke).toHaveBeenCalledWith('Application.executeForView', 7, 'Main.openUri', 'live-component-state:///saved/0.25.json')
 })
 
 test('prepares the pointed component URI without opening or rerendering the cards', () => {

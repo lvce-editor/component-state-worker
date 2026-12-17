@@ -8,11 +8,11 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-process-explorer'
 
-export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => {
-  await Command.execute('Developer.openProcessExplorer')
-  await Command.execute('ProcessExplorer.setUpdateInterval', 0)
-  await Command.execute('Developer.openComponentState')
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, Main, ProcessExplorer }) => {
+  await Developer.openProcessExplorer()
+  await ProcessExplorer.setUpdateInterval(0)
+  await Developer.openComponentState()
+  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'ProcessExplorer')
   if (!component?.editable) {
     throw new Error(`Expected an editable ProcessExplorer component, got ${JSON.stringify(components)}`)
@@ -28,11 +28,11 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   await Editor.setJsonAsText({ ...state, errorMessage: 'Live State Error' })
   await Main.save()
 
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await ComponentState.getState(component.uid)
   if (updatedState.errorMessage !== 'Live State Error') {
     throw new Error(`Expected ProcessExplorer error message to update, got ${updatedState.errorMessage}`)
   }
-  await Command.execute('Developer.openProcessExplorer')
+  await Developer.openProcessExplorer()
   const processExplorerError = Locator('.ProcessExplorerError')
   await expect(processExplorerError).toContainText('Live State Error')
 }

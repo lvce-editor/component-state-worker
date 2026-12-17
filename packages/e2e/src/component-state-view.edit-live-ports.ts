@@ -2,9 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'component-state-view.edit-live-ports'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Panel, Settings, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Layout, Locator, Panel, Settings, Workspace }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Command.execute('Layout.handleExtensionsChanged')
+  await Layout.handleExtensionsChanged()
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await Workspace.setUri('remote-ssh://test/workspace')
   await Panel.open('Ports')
