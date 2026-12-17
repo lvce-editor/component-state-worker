@@ -12,11 +12,14 @@ export const name = 'viewlet.component-state-edit-extension-detail'
 
 export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Locator, Main }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.handleExtensionsChanged')
   await ExtensionDetail.open('builtin.theme-atom-one-dark')
   const extensionName = Locator('.ExtensionDetailName')
   await expect(extensionName).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'ExtensionDetail')
   if (!component?.editable) {
@@ -32,6 +35,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Loc
   const state = await Editor.getTextAsJson()
   await Editor.setJsonAsText({ ...state, name: 'Live State Extension' })
   await waitForState(
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     async () => Command.execute('ComponentState.getState', component.uid),
     (value) => value.name === 'Live State Extension',
     'the live extension name',
@@ -39,6 +43,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Loc
   await Main.save()
 
   await waitForState(
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     async () => Command.execute('ComponentState.getState', component.uid),
     (value) => value.name === 'Live State Extension',
     'the saved extension name',

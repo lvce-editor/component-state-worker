@@ -12,6 +12,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Command.execute('Layout.showSideBar', 'Explorer')
   const explorerView = Locator('.Explorer')
   await expect(explorerView).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
@@ -26,7 +27,9 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const firstLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstLine).toHaveText('7')
   for (const focusedIndex of [1, 0, 1]) {
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     const state = await Command.execute('ComponentState.getState', explorer.uid)
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex })
     await waitForState(
       () => Editor.getTextAsJson(),

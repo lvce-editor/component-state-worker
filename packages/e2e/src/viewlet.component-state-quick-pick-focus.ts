@@ -12,7 +12,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   ])
   await Workspace.setUri(tmpDir)
   await Command.execute('Layout.showSideBar', 'Explorer')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
@@ -25,6 +27,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   await Command.execute('QuickPick.showCommands')
   const input = Locator('#QuickPick .InputBox')
   await expect(input).toBeFocused()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const editorComponents = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const editor = editorComponents.find((component) => component.moduleId === 'Editor' || component.moduleId === 'EditorText')
   if (!editor) {
@@ -34,6 +37,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   await expect(input).toBeFocused()
 
   for (const focusedIndex of [1, 0, 1]) {
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     const state = await Command.execute('ComponentState.getState', explorer.uid)
     await FileSystem.writeFile(uri, JSON.stringify({ ...state, focused: true, focusedIndex }))
     await waitForState(
@@ -48,6 +52,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
     await expect(input).toBeFocused()
   }
   // Flush the edited state through the same save path before checking focus again.
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.save')
   await expect(input).toBeFocused()
   await QuickPick.setValue('>Developer')

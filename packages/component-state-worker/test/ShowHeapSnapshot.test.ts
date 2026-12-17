@@ -31,13 +31,7 @@ test('captures the owning worker and opens the saved snapshot in the originating
   await expect(showHeapSnapshot(state, 9)).resolves.toBe(state)
   expect(RendererWorker.invoke).toHaveBeenNthCalledWith(1, 'ComponentState.getWorkerName', 9)
   expect(MainProcess.invoke).toHaveBeenCalledWith('ElectronDeveloper.takeWorkerHeapSnapshot', 3, 'Explorer Worker')
-  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(
-    2,
-    'Application.executeForView',
-    7,
-    'Main.openUri',
-    'file:///Downloads/Explorer.heapsnapshot',
-  )
+  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(2, 'Application.executeForView', 7, 'Main.openUri', 'file:///Downloads/Explorer.heapsnapshot')
 })
 
 test('does not capture missing components or components on web', async () => {

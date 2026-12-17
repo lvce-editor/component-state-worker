@@ -11,7 +11,9 @@ interface ComponentInfo {
 export const name = 'viewlet.component-state-edit-main-area'
 
 export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Main')
   if (!component?.editable) {
@@ -44,6 +46,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   }
   await Main.save()
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.dragOverlay?.width !== 80) {
     throw new Error(`Expected Main drag overlay to update, got ${JSON.stringify(updatedState.dragOverlay)}`)

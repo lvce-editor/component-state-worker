@@ -25,12 +25,14 @@ export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extensi
     // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- verifies the component state card, menu, or input interaction
     await activityBarItem.click()
     const components = await waitForState(
+      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
       async () => (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[],
       (items) => items.some((item) => item.displayName === `${title} (extension)` && item.moduleId === 'ExtensionView' && item.editable),
       `an editable ${title} extension component`,
     )
     const component = components.find((item) => item.displayName === `${title} (extension)`)!
 
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('Developer.openComponentState')
     const componentView = Locator('.ComponentStateView')
     await expect(componentView).toBeVisible()

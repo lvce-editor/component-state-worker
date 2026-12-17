@@ -39,9 +39,7 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Fi
   if (uid !== component.uid) {
     throw new Error(`Expected Explorer state uid ${component.uid}, got ${uid}`)
   }
-  const items = (originalItems as readonly Item[]).map((item) =>
-    item.name === 'original.txt' ? { ...item, name: 'Live explorer label' } : item,
-  )
+  const items = (originalItems as readonly Item[]).map((item) => (item.name === 'original.txt' ? { ...item, name: 'Live explorer label' } : item))
   await Editor.setJsonAsText({ ...state, items })
   const updatedItem = Locator('.Explorer .TreeItem[aria-label="Live explorer label"]')
   await expect(updatedItem).toBeVisible()

@@ -2,12 +2,7 @@ import type { ComponentStateViewState } from '../ComponentStateViewState/Compone
 import * as MenuEntryId from '../MenuEntryId/MenuEntryId.ts'
 import * as MenuWorker from '../MenuWorker/MenuWorker.ts'
 
-export const handleContextMenu = async (
-  state: ComponentStateViewState,
-  uid: string,
-  x: number,
-  y: number,
-): Promise<ComponentStateViewState> => {
+export const handleContextMenu = async (state: ComponentStateViewState, uid: string, x: number, y: number): Promise<ComponentStateViewState> => {
   const { components, uid: viewUid } = state
   const componentUid = Number(uid)
   const component = components.find((item) => item.uid === componentUid && (item.editable || item.savedStateAvailable))

@@ -4,12 +4,10 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 
 const directState: { commands: Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>> } = { commands: {} }
 const processInvoke = jest.fn<(...args: readonly unknown[]) => Promise<unknown>>()
-const createRpc = jest.fn(
-  async (options: Readonly<{ commandMap: Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>> }>) => {
-    directState.commands = options.commandMap
-    return { invoke: processInvoke }
-  },
-)
+const createRpc = jest.fn(async (options: Readonly<{ commandMap: Readonly<Record<string, (...args: readonly unknown[]) => Promise<void>>> }>) => {
+  directState.commands = options.commandMap
+  return { invoke: processInvoke }
+})
 
 jest.unstable_mockModule('@lvce-editor/rpc', () => ({
   LazyTransferMessagePortRpcParent: { create: async (): Promise<unknown> => ({ invoke: processInvoke }) },
@@ -48,6 +46,7 @@ test('serializes mutations, recovers from command failure and ignores disposed w
     'ComponentState.last': States.wrapCommand((state) => ({ ...state, testValue: 'last' })),
     'ComponentState.wait': States.wrapCommand(async (state) => {
       await promise
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- this test command deliberately awaits before returning to check that the registry serializes commands
       return { ...state, testValue: 'first' }
     }),
   })

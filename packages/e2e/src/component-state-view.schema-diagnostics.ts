@@ -35,8 +35,6 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
     editorId,
   )
 
-  await Editor.setText(
-    `{\n  "$schema": "live-component-state:///schemas/${explorer.uid}.json",\n  "height": 652.55078125,\n  "scrollBarY": 0\n}\n`,
-  )
+  await Editor.setText(`{\n  "$schema": "live-component-state:///schemas/${explorer.uid}.json",\n  "height": 652.55078125,\n  "scrollBarY": 0\n}\n`)
   await Editor.shouldHaveDiagnosticProviderResult([], editorId)
 }

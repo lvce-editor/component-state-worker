@@ -13,6 +13,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Command.execute('Layout.showSideBar', 'Explorer')
   const firstItem = Locator('.Explorer .TreeItem[aria-label="a.txt"]')
   await expect(firstItem).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
@@ -38,8 +39,10 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Main.save()
   await expect(editedExplorer).toBeVisible()
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const state = await Command.execute('ComponentState.getState', explorer.uid)
   const { focusedIndex } = state
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex: focusedIndex === 0 ? 1 : 0 })
   await expect(firstItem).toBeVisible()
   const editedDomView = Locator('.LiveEditedDom')

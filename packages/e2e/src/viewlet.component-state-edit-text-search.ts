@@ -12,7 +12,9 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, SideB
   await SideBar.open('Search')
   const sideBarSearchValue = Locator('.SideBar textarea[name="SearchValue"]')
   await expect(sideBarSearchValue).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Search')
   if (!component?.editable) {
@@ -29,6 +31,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, SideB
   await Editor.setJsonAsText({ ...state, inputSource: 2, value: 'live state query' })
   await Main.save()
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.value !== 'live state query') {
     throw new Error(`Expected Search value to update, got ${updatedState.value}`)

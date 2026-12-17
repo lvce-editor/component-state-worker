@@ -31,9 +31,7 @@ test('reads formatted component state', async () => {
 test('replaces component schema metadata with the live schema uri', async () => {
   jest.mocked(RendererWorker.invoke).mockResolvedValue({ $schema: 'old', focusedIndex: 2, uid: 7 })
 
-  await expect(FileSystem.readFile('live-component-state:///7.json')).resolves.toContain(
-    '"$schema": "live-component-state:///schemas/7.json"',
-  )
+  await expect(FileSystem.readFile('live-component-state:///7.json')).resolves.toContain('"$schema": "live-component-state:///schemas/7.json"')
 })
 
 test('creates a schema for component state on demand', async () => {
@@ -68,10 +66,7 @@ test('writes parsed component state', async () => {
 test('does not write schema metadata into component state', async () => {
   jest.mocked(RendererWorker.invoke).mockResolvedValue(undefined)
 
-  await FileSystem.writeFile(
-    'live-component-state:///7.json',
-    '{"$schema":"live-component-state:///schemas/7.json","uid":7,"focusedIndex":3}',
-  )
+  await FileSystem.writeFile('live-component-state:///7.json', '{"$schema":"live-component-state:///schemas/7.json","uid":7,"focusedIndex":3}')
 
   expect(RendererWorker.invoke).toHaveBeenCalledWith('ComponentState.setState', 7, { focusedIndex: 3, uid: 7 })
 })
@@ -132,18 +127,14 @@ test('treats saved-state files as read-only and checks saved-state capability in
   expect(FileSystem.isReadonly('live-component-state:///saved/7.json')).toBe(true)
   await expect(FileSystem.exists('live-component-state:///saved/7.json')).resolves.toBe(true)
   await expect(FileSystem.exists('live-component-state:///saved/8.json')).resolves.toBe(false)
-  await expect(FileSystem.writeFile('live-component-state:///saved/7.json', '{"uid":7}')).rejects.toThrow(
-    'Saved component state is read-only',
-  )
+  await expect(FileSystem.writeFile('live-component-state:///saved/7.json', '{"uid":7}')).rejects.toThrow('Saved component state is read-only')
   expect(RendererWorker.invoke).not.toHaveBeenCalled()
 })
 
 test('rejects saved-state results that are not JSON serializable', async () => {
   jest.mocked(RendererWorker.invoke).mockResolvedValue(undefined)
 
-  await expect(FileSystem.readFile('live-component-state:///saved/7.json')).rejects.toThrow(
-    'Saved component state cannot be serialized as JSON',
-  )
+  await expect(FileSystem.readFile('live-component-state:///saved/7.json')).rejects.toThrow('Saved component state cannot be serialized as JSON')
 })
 
 test('treats DOM files as writable and checks the component exists', async () => {

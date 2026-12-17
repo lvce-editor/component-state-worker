@@ -10,6 +10,7 @@ export const name = 'viewlet.component-state-show-dom'
 
 export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, ExtensionSearch, FileSystem, Locator, Workspace }) => {
   const checkDom = async (moduleId: string): Promise<void> => {
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
     const component = components.find((item) => item.moduleId === moduleId)
     if (!component?.domAvailable) {
@@ -54,6 +55,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Ext
   await Command.execute('Layout.showSideBar', 'Explorer')
   const explorerView = Locator('.Explorer')
   await expect(explorerView).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   await checkDom('Explorer')
   await Command.execute('Layout.showSideBar', 'Search')
@@ -69,6 +71,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Ext
   await checkDom('Main')
   await checkDom('TitleBar')
   await checkDom('StatusBar')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPanel', 'Problems')
   const problemsView = Locator('.Problems')
   await expect(problemsView).toBeVisible()

@@ -4,6 +4,7 @@ export const name = 'component-state-view.edit-live-ports'
 
 export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Panel, Settings, Workspace }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.handleExtensionsChanged')
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await Workspace.setUri('remote-ssh://test/workspace')

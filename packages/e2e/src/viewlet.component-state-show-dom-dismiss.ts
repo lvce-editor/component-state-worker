@@ -7,7 +7,9 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   const uri = `${tmpDir}/context-menu.txt`
   await FileSystem.writeFile(uri, 'Keep this editor open')
   await Main.openUri(uri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly (ComponentInfo & {
     readonly domAvailable: boolean
   })[]

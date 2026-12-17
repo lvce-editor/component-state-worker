@@ -1,9 +1,7 @@
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-const testRunnerPath = fileURLToPath(
-  new URL('../../node_modules/@lvce-editor/test-with-playwright/bin/test-with-playwright.js', import.meta.url),
-)
+const testRunnerPath = fileURLToPath(new URL('../../node_modules/@lvce-editor/test-with-playwright/bin/test-with-playwright.js', import.meta.url))
 const commonArgs = ['--headless']
 
 const run = (args, env = process.env) =>

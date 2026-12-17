@@ -12,7 +12,9 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionSearch, Loc
   await ExtensionSearch.open()
   const extensionSearchInput = Locator('.Extensions [name="extensions"]')
   await expect(extensionSearchInput).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Extensions')
   if (!component?.editable) {
@@ -29,6 +31,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionSearch, Loc
   await Editor.setJsonAsText({ ...state, inputSource: 2, searchValue: '@disabled' })
   await Main.save()
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.searchValue !== '@disabled') {
     throw new Error(`Expected Extensions search value to update, got ${updatedState.searchValue}`)

@@ -2,19 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'component-state-view.edit-live-source-control'
 
-export const test: Test = async ({
-  Command,
-  ComponentState,
-  Developer,
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Settings,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, FileSystem, Locator, Settings, SideBar, Workspace }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.handleExtensionsChanged')
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   const tmpDir = await FileSystem.getTmpDir()

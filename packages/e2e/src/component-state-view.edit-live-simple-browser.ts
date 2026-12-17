@@ -7,6 +7,7 @@ export const skip = 1
 
 export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Settings }) => {
   await Settings.update({ 'editor.fontFamily': 'monospace' })
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', 'simple-browser://')
   const browser = Locator('.SimpleBrowser')
   await expect(browser).toBeVisible()
