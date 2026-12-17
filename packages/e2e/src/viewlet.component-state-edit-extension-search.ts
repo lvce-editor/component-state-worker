@@ -8,12 +8,14 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-extension-search'
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, ExtensionSearch, Locator, Main }) => {
+export const test: Test = async ({ Command, Editor, expect, ExtensionSearch, Locator, Main }) => {
   await ExtensionSearch.open()
   const extensionSearchInput = Locator('.Extensions [name="extensions"]')
   await expect(extensionSearchInput).toBeVisible()
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Extensions')
   if (!component?.editable) {
     throw new Error(`Expected an editable Extensions component, got ${JSON.stringify(components)}`)
@@ -29,7 +31,8 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Ex
   await Editor.setJsonAsText({ ...state, inputSource: 2, searchValue: '@disabled' })
   await Main.save()
 
-  const updatedState = await ComponentState.getState(component.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.searchValue !== '@disabled') {
     throw new Error(`Expected Extensions search value to update, got ${updatedState.searchValue}`)
   }

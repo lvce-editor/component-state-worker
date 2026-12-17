@@ -4,7 +4,7 @@ import { waitForState } from './_waitForState.ts'
 
 export const name = 'viewlet.component-state-refresh-scroll'
 
-export const test: Test = async ({ Command, ComponentState, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, 'content')
   await Settings.update({ 'editor.fontFamily': 'monospace', 'editor.lineNumbers': true })
@@ -12,7 +12,8 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   await Command.execute('Layout.showSideBar', 'Explorer')
   const explorerView = Locator('.Explorer')
   await expect(explorerView).toBeVisible()
-  const components = await ComponentState.getComponents()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -26,8 +27,10 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   const firstLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstLine).toHaveText('7')
   for (const focusedIndex of [1, 0, 1]) {
-    const state = await ComponentState.getState(explorer.uid)
-    await ComponentState.setState(explorer.uid, { ...state, focusedIndex })
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+    const state = await Command.execute('ComponentState.getState', explorer.uid)
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+    await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex })
     await waitForState(
       () => Editor.getTextAsJson(),
       (value) => value.focusedIndex === focusedIndex,

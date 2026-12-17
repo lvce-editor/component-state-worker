@@ -2,13 +2,15 @@ import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.component-state-show-dom-dismiss'
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, FileSystem, KeyBoard, Locator, Main }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/context-menu.txt`
   await FileSystem.writeFile(uri, 'Keep this editor open')
   await Main.openUri(uri)
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly (ComponentInfo & {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly (ComponentInfo & {
     readonly domAvailable: boolean
   })[]
   const titleBar = components.find((item) => item.moduleId === 'TitleBar')

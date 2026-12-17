@@ -2,10 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'component-state-view.edit-live-process-explorer'
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, ProcessExplorer, Settings }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Settings }) => {
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await Developer.openProcessExplorer()
-  await ProcessExplorer.setUpdateInterval(0)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('ProcessExplorer.setUpdateInterval', 0)
   const processExplorer = Locator('.ProcessExplorer')
   await expect(processExplorer).toBeVisible()
   await Developer.openComponentState()

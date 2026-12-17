@@ -11,12 +11,15 @@ export const name = 'viewlet.component-state-edit-simple-browser'
 // The standard e2e runner is browser-only; this view requires Electron WebContentsView.
 export const skip = 1
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, Main, Preview }) => {
-  await Preview.open('simple-browser://')
+export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPreview', 'simple-browser://')
   const simpleBrowserView = Locator('.SimpleBrowser')
   await expect(simpleBrowserView).toBeVisible()
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'SimpleBrowser')
   if (!component?.editable) {
     throw new Error(`Expected an editable SimpleBrowser component, got ${JSON.stringify(components)}`)
@@ -32,7 +35,8 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Lo
   await Editor.setJsonAsText({ ...state, inputValue: 'Live browser state' })
   await Main.save()
 
-  const updatedState = await ComponentState.getState(component.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.inputValue !== 'Live browser state') {
     throw new Error(`Expected SimpleBrowser input to update, got ${JSON.stringify(updatedState.inputValue)}`)
   }

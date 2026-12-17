@@ -2,7 +2,7 @@ import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.component-state-live-dom-edit'
 
-export const test: Test = async ({ Command, ComponentState, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
     { content: 'first', uri: `${tmpDir}/a.txt` },
@@ -13,7 +13,8 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   await Command.execute('Layout.showSideBar', 'Explorer')
   const firstItem = Locator('.Explorer .TreeItem[aria-label="a.txt"]')
   await expect(firstItem).toBeVisible()
-  const components = await ComponentState.getComponents()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -38,9 +39,11 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   await Main.save()
   await expect(editedExplorer).toBeVisible()
 
-  const state = await ComponentState.getState(explorer.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const state = await Command.execute('ComponentState.getState', explorer.uid)
   const { focusedIndex } = state
-  await ComponentState.setState(explorer.uid, { ...state, focusedIndex: focusedIndex === 0 ? 1 : 0 })
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex: focusedIndex === 0 ? 1 : 0 })
   await expect(firstItem).toBeVisible()
   const editedDomView = Locator('.LiveEditedDom')
   await expect(editedDomView).toBeHidden()

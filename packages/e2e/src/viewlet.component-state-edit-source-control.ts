@@ -8,21 +8,7 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-source-control'
 
-export const test: Test = async ({
-  ActivityBar,
-  Command,
-  ComponentState,
-  Developer,
-  Editor,
-  expect,
-  Extension,
-  FileSystem,
-  Layout,
-  Locator,
-  Main,
-  SideBar,
-  Workspace,
-}) => {
+export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extension, FileSystem, Locator, Main, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, 'content')
   await Workspace.setUri(tmpDir)
@@ -34,12 +20,15 @@ export const test: Test = async ({
   if (activationResult.error) {
     throw activationResult.error
   }
-  await Layout.handleExtensionsChanged()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.handleExtensionsChanged')
   await SideBar.open('Source Control')
   const sourceControlInput = Locator('.SideBar textarea[name="SourceControlInput"]')
   await expect(sourceControlInput).toBeVisible()
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Source Control')
   if (!component?.editable) {
     throw new Error(`Expected an editable Source Control component, got ${JSON.stringify(components)}`)
@@ -56,7 +45,8 @@ export const test: Test = async ({
   await expect(sourceControlInput).toHaveValue('live state commit')
   await Main.save()
 
-  const updatedState = await ComponentState.getState(component.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.inputValue !== 'live state commit') {
     throw new Error(`Expected Source Control input value to update, got ${updatedState.inputValue}`)
   }

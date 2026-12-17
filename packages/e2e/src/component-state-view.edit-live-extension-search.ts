@@ -4,9 +4,10 @@ import { waitForState } from './_waitForState.ts'
 
 export const name = 'component-state-view.edit-live-extension-search'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, ExtensionSearch, Layout, Locator, Settings }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, ExtensionSearch, Locator, Settings }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Layout.handleExtensionsChanged()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.handleExtensionsChanged')
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await ExtensionSearch.open()
   const searchInput = Locator('.Extensions [name="extensions"]')

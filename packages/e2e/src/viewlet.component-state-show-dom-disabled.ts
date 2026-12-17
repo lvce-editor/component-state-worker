@@ -2,16 +2,19 @@ import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.component-state-show-dom-disabled'
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, FileSystem, KeyBoard, Locator, Main, Panel }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/context-menu.txt`
   await FileSystem.writeFile(uri, 'Keep this editor open')
   await Main.openUri(uri)
-  await Panel.open('Problems')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPanel', 'Problems')
   const problemsView = Locator('.Problems')
   await expect(problemsView).toBeVisible()
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly (ComponentInfo & {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly (ComponentInfo & {
     readonly domAvailable: boolean
   })[]
   const component = components.find((item) => item.moduleId === 'Problems')

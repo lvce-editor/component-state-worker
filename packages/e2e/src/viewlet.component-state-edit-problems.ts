@@ -8,8 +8,9 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-problems'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Main, Panel }) => {
-  await Panel.open('Problems')
+export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => {
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPanel', 'Problems')
   const problemsMessage = Locator('.Problems .Message')
   await expect(problemsMessage).toBeVisible()
   const filter = Locator('.Panel .InputBox')
@@ -20,8 +21,10 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
     await expect(problemsMessage2).toBeVisible()
     await expect(filter).toBeVisible()
   }
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Problems')
   if (!component?.editable) {
     throw new Error(`Expected an editable Problems component, got ${JSON.stringify(components)}`)
@@ -37,7 +40,8 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await Editor.setJsonAsText({ ...state, filterValue: 'live state filter', inputSource: 2 })
   await Main.save()
 
-  const updatedState = await ComponentState.getState(component.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.filterValue !== 'live state filter') {
     throw new Error(`Expected Problems filter to update, got ${updatedState.filterValue}`)
   }

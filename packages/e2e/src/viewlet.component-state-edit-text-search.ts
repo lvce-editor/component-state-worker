@@ -8,12 +8,14 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-text-search'
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, Main, SideBar }) => {
+export const test: Test = async ({ Command, Editor, expect, Locator, Main, SideBar }) => {
   await SideBar.open('Search')
   const sideBarSearchValue = Locator('.SideBar textarea[name="SearchValue"]')
   await expect(sideBarSearchValue).toBeVisible()
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'Search')
   if (!component?.editable) {
     throw new Error(`Expected an editable Search component, got ${JSON.stringify(components)}`)
@@ -29,7 +31,8 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Lo
   await Editor.setJsonAsText({ ...state, inputSource: 2, value: 'live state query' })
   await Main.save()
 
-  const updatedState = await ComponentState.getState(component.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.value !== 'live state query') {
     throw new Error(`Expected Search value to update, got ${updatedState.value}`)
   }

@@ -10,22 +10,10 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-explorer'
 
-export const test: Test = async ({
-  Command,
-  ComponentState,
-  Developer,
-  Editor,
-  expect,
-  Explorer,
-  FileSystem,
-  Layout,
-  Locator,
-  Main,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem, Locator, Main, Settings, Workspace }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
-  await Layout.handleExtensionsChanged()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.handleExtensionsChanged')
   await Settings.update({ 'editor.fontFamily': 'monospace', 'editor.lineNumbers': 'on' })
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([
@@ -38,11 +26,13 @@ export const test: Test = async ({
   const secondFile = Locator('.Explorer .TreeItem[aria-label="b.txt"]')
   await expect(secondFile).toBeVisible()
 
-  await Developer.openComponentState()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
   const componentView = Locator('.ComponentStateView')
   await expect(componentView).toBeVisible()
 
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer || !explorer.editable) {
     throw new Error(`Expected an editable Explorer component, got ${JSON.stringify(components)}`)
@@ -67,7 +57,8 @@ export const test: Test = async ({
   const firstVisibleLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstVisibleLine).toBeVisible()
   await expect(firstVisibleLine).toHaveText('7')
-  await ComponentState.setState(explorer.uid, state)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('ComponentState.setState', explorer.uid, state)
   await waitForState(
     () => Editor.getTextAsJson(),
     ({ focusedIndex }) => focusedIndex === 1,
@@ -79,7 +70,8 @@ export const test: Test = async ({
   await Editor.setJsonAsText({ ...state, focusedIndex: 0 })
   await Main.save()
 
-  const updatedState = await ComponentState.getState(explorer.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', explorer.uid)
   if (updatedState.focusedIndex !== 0) {
     throw new Error(`Expected Explorer focusedIndex to be 0, got ${updatedState.focusedIndex}`)
   }

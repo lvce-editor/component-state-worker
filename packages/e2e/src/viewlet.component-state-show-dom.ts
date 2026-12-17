@@ -8,21 +8,10 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-show-dom'
 
-export const test: Test = async ({
-  Command,
-  ComponentState,
-  Developer,
-  Editor,
-  expect,
-  ExtensionDetail,
-  ExtensionSearch,
-  FileSystem,
-  Locator,
-  Panel,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, ExtensionSearch, FileSystem, Locator, Workspace }) => {
   const checkDom = async (moduleId: string): Promise<void> => {
-    const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+    const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
     const component = components.find((item) => item.moduleId === moduleId)
     if (!component?.domAvailable) {
       throw new Error(`Expected a DOM API for ${moduleId}`)
@@ -66,7 +55,8 @@ export const test: Test = async ({
   await Command.execute('Layout.showSideBar', 'Explorer')
   const explorerView = Locator('.Explorer')
   await expect(explorerView).toBeVisible()
-  await Developer.openComponentState()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
   await checkDom('Explorer')
   await Command.execute('Layout.showSideBar', 'Search')
   const searchView = Locator('.Search')
@@ -81,7 +71,8 @@ export const test: Test = async ({
   await checkDom('Main')
   await checkDom('TitleBar')
   await checkDom('StatusBar')
-  await Panel.open('Problems')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPanel', 'Problems')
   const problemsView = Locator('.Problems')
   await expect(problemsView).toBeVisible()
   await checkDom('Problems')

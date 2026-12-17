@@ -5,9 +5,10 @@ export const name = 'component-state-view.edit-live-simple-browser'
 // The standard e2e runner is browser-only; this view requires Electron WebContentsView.
 export const skip = 1
 
-export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, Preview, Settings }) => {
+export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Settings }) => {
   await Settings.update({ 'editor.fontFamily': 'monospace' })
-  await Preview.open('simple-browser://')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPreview', 'simple-browser://')
   const browser = Locator('.SimpleBrowser')
   await expect(browser).toBeVisible()
   await Developer.openComponentState()

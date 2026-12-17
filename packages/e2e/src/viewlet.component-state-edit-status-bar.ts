@@ -12,7 +12,7 @@ interface StatusBarItem {
 
 export const name = 'viewlet.component-state-edit-status-bar'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/status-bar.json`
   await FileSystem.writeFile(uri, '{\n  "value": true\n}\n')
@@ -24,8 +24,10 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await expect(encoding).toHaveText('UTF-8')
   await expect(indentation).toHaveText('Spaces: 2')
 
-  await Developer.openComponentState()
-  const components = (await ComponentState.getComponents()) as readonly ComponentInfo[]
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openComponentState')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'StatusBar')
   if (!component?.editable) {
     throw new Error(`Expected an editable StatusBar component, got ${JSON.stringify(components)}`)
@@ -57,7 +59,8 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await Editor.setJsonAsText({ ...state, statusBarItemsLeft, statusBarItemsRight })
   await Main.save()
 
-  const updatedState = await ComponentState.getState(component.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const updatedState = await Command.execute('ComponentState.getState', component.uid)
   if (updatedState.statusBarItemsLeft[0]?.name !== 'component.state.test') {
     throw new Error(`Expected StatusBar items to update, got ${JSON.stringify(updatedState.statusBarItemsLeft)}`)
   }
