@@ -6,7 +6,7 @@ test.each([{}, { 'live-component-state:///10.json': '/file-icons/json.svg' }] as
   (fileIconCache) => {
     const schema = CreateStateSchema.createStateSchema({ fileIconCache }, 'live-component-state:///schemas/2.json')
 
-    expect(schema.properties?.fileIconCache).toEqual({
+    expect(schema.properties?.fileIconCache).toStrictEqual({
       additionalProperties: { type: 'string' },
       type: 'object',
     })
@@ -28,7 +28,7 @@ test('infers JSON schema property types recursively', () => {
       },
       'live-component-state:///schemas/7.json',
     ),
-  ).toEqual({
+  ).toStrictEqual({
     $id: 'live-component-state:///schemas/7.json',
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     additionalProperties: true,
@@ -55,7 +55,7 @@ test('infers JSON schema property types recursively', () => {
 test('keeps snapshot schemas open to fractional values and properties added later', () => {
   const schema = CreateStateSchema.createStateSchema({ height: 652, stats: {} }, 'live-component-state:///schemas/8.json')
 
-  expect(schema.properties?.height).toEqual({ type: 'number' })
+  expect(schema.properties?.height).toStrictEqual({ type: 'number' })
   expect(schema.additionalProperties).toBe(true)
   expect(schema.properties?.stats.additionalProperties).toBe(true)
 })

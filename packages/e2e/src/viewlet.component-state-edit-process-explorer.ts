@@ -11,7 +11,6 @@ export const name = 'viewlet.component-state-edit-process-explorer'
 export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => {
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openProcessExplorer')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ProcessExplorer.setUpdateInterval', 0)
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')

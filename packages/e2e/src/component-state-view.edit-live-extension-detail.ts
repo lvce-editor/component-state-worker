@@ -1,5 +1,4 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
-// eslint-disable-next-line e2e/no-imports -- wait for the live state edit to be applied
 import { waitForState } from './_waitForState.ts'
 
 export const name = 'component-state-view.edit-live-extension-detail'

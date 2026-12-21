@@ -1,5 +1,4 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
-// eslint-disable-next-line e2e/no-imports -- rendering can complete before the state snapshot is committed
 import { waitForState } from './_waitForState.ts'
 
 export const name = 'component-state-view.edit-live-extension-search'

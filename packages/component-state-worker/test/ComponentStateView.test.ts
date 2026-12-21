@@ -45,8 +45,8 @@ test('creates, loads, diffs, and renders the component rows', async () => {
   const loaded = await loadContent(initial)
   ComponentStateViewStates.set(7, initial, loaded, loaded)
 
-  expect(diff2(7)).toEqual([1])
-  expect(render2(7, [1])).toEqual([[ViewletCommand.SetDom2, 7, getComponentStateVirtualDom(components, true, 1)]])
+  expect(diff2(7)).toStrictEqual([1])
+  expect(render2(7, [1])).toStrictEqual([[ViewletCommand.SetDom2, 7, getComponentStateVirtualDom(components, true, 1)]])
   expect(ComponentStateViewStates.get(7).oldState).toBe(loaded)
 })
 
@@ -150,8 +150,8 @@ test('refreshes the live component list', async () => {
 test('returns no diff or render commands for unchanged state', () => {
   create(7, 0, 0, 100, 100)
 
-  expect(diff2(7)).toEqual([])
-  expect(render2(7, [])).toEqual([])
+  expect(diff2(7)).toStrictEqual([])
+  expect(render2(7, [])).toStrictEqual([])
 })
 
 test('opens the selected component state uri', async () => {
@@ -196,12 +196,12 @@ test('rerenders only when resizing changes the column count', () => {
   const sameColumnCount = resize(state, { height: 100, width: 380, x: 0, y: 0 })
   expect(sameColumnCount.columnCount).toBe(1)
   ComponentStateViewStates.set(7, state, sameColumnCount, sameColumnCount)
-  expect(diff2(7)).toEqual([])
+  expect(diff2(7)).toStrictEqual([])
 
   const twoColumns = resize(state, { height: 100, width: 400, x: 0, y: 0 })
   expect(twoColumns.columnCount).toBe(2)
   ComponentStateViewStates.set(7, state, twoColumns, twoColumns)
-  expect(diff2(7)).toEqual([1])
+  expect(diff2(7)).toStrictEqual([1])
 })
 
 test('renders editable and unavailable component cards', () => {
@@ -217,7 +217,7 @@ test('renders editable and unavailable component cards', () => {
     expect.objectContaining({ 'data-uid': '1', disabled: false, draggable: true, onContextMenu: 3, onDragStart: 5, onPointerDown: 4 }),
   )
   expect(dom).toContainEqual(expect.objectContaining({ 'data-uid': '2', disabled: true, draggable: false }))
-  expect(renderEventListeners()).toEqual([
+  expect(renderEventListeners()).toStrictEqual([
     {
       name: 1,
       params: ['handleClick', 'event.currentTarget.dataset.uid'],
@@ -266,7 +266,7 @@ test('renders distinct extension display names and falls back to module ids', ()
   const dom = getComponentStateVirtualDom(components, true, 2)
   const titles = dom.flatMap((node, index) => (node.className === 'ComponentStateCardTitle' ? [dom[index + 1].text] : []))
 
-  expect(titles).toEqual(['Hetzner (extension)', 'Notes (extension)', 'Explorer', 'Editor'])
+  expect(titles).toStrictEqual(['Hetzner (extension)', 'Notes (extension)', 'Explorer', 'Editor'])
   expect(dom).toContainEqual(expect.objectContaining({ 'data-uid': '1', disabled: false }))
   expect(dom).toContainEqual(expect.objectContaining({ 'data-uid': '2', disabled: false }))
 })
@@ -293,7 +293,7 @@ test('splits component cards into rows for the column count', () => {
 
   const dom = getComponentStateVirtualDom(components, true, 2)
 
-  expect(dom.filter((node) => node.className === 'ComponentStateRow')).toEqual([
+  expect(dom.filter((node) => node.className === 'ComponentStateRow')).toStrictEqual([
     expect.objectContaining({ childCount: 2 }),
     expect.objectContaining({ childCount: 1 }),
   ])
@@ -370,8 +370,8 @@ test('prepares the pointed component URI without opening or rerendering the card
   for (const uid of ['0.25', '42', '0.25']) {
     const next = handlePointerDown(state, 0, uid)
     ComponentStateViewStates.set(7, state, next, next)
-    expect(diff2(7)).toEqual([2])
-    expect(render2(7, [2])).toEqual([
+    expect(diff2(7)).toStrictEqual([2])
+    expect(render2(7, [2])).toStrictEqual([
       [
         'Viewlet.setDragData',
         7,
@@ -399,8 +399,8 @@ test('ignores secondary pointer buttons and clears drag data for unavailable or 
   for (const uid of ['9', '10']) {
     const next = handlePointerDown(state, 0, uid)
     ComponentStateViewStates.set(7, state, next, next)
-    expect(diff2(7)).toEqual([2])
-    expect(render2(7, [2])).toEqual([['Viewlet.setDragData', 7, { items: [] }]])
+    expect(diff2(7)).toStrictEqual([2])
+    expect(render2(7, [2])).toStrictEqual([['Viewlet.setDragData', 7, { items: [] }]])
   }
 })
 
