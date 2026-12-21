@@ -39,7 +39,7 @@ test('creates a schema for component state on demand', async () => {
 
   const content = await FileSystem.readFile('live-component-state:///schemas/7.json')
 
-  expect(JSON.parse(content)).toEqual({
+  expect(JSON.parse(content)).toStrictEqual({
     $id: 'live-component-state:///schemas/7.json',
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     additionalProperties: true,
@@ -85,7 +85,7 @@ test('lists only editable live components', async () => {
     { displayName: 'Editor', domAvailable: true, editable: false, moduleId: 'Editor', uid: 8 },
   ])
 
-  await expect(FileSystem.readDirWithFileTypes()).resolves.toEqual([{ name: '7.json', type: 7 }])
+  await expect(FileSystem.readDirWithFileTypes()).resolves.toStrictEqual([{ name: '7.json', type: 7 }])
 })
 
 test('checks whether an editable component exists', async () => {

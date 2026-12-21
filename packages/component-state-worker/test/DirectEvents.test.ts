@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 test('dispatches a real input command directly and requests a frame without forwarding it', async () => {
   await directState.commands['Viewlet.executeViewletCommand'](1, 'handlePointerDown', 1, '99')
-  expect(workerInvoke.mock.calls).toEqual([['Viewlet.requestRender', 1]])
+  expect(workerInvoke.mock.calls).toStrictEqual([['Viewlet.requestRender', 1]])
 })
 
 test('serializes mutations, recovers from command failure and ignores disposed work', async () => {
@@ -80,7 +80,7 @@ test('queues DOM patches, retains focus state locally and preserves updates duri
   const newer = { ...rendered }
   States.set(1, rendered, newer)
   resolve(21)
-  expect(await pending).toEqual([
+  expect(await pending).toStrictEqual([
     ['Viewlet.setFocusContext', 1, 99],
     ['Viewlet.commitPending', 1, 21],
   ])
@@ -89,7 +89,7 @@ test('queues DOM patches, retains focus state locally and preserves updates duri
     ['Viewlet.setUid', 1, 1],
   ])
   expect(States.get(1).newState).toBe(newer)
-  expect(queueRender(1, [], rendered, newer)).toEqual([])
+  expect(queueRender(1, [], rendered, newer)).toStrictEqual([])
 })
 
 test('retries from the previous baseline after a queue failure without reviving a disposed view', async () => {

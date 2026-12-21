@@ -1,5 +1,4 @@
 import type { ComponentInfo, Test } from '@lvce-editor/test-with-playwright'
-// eslint-disable-next-line e2e/no-imports -- share the asynchronous state assertion across migration regressions
 import { waitForState } from './_waitForState.ts'
 
 export const name = 'viewlet.component-state-quick-pick-focus'

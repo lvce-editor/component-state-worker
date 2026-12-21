@@ -22,7 +22,7 @@ test('updates its own inspector state while preserving the previous state for re
 
   setViewState(7, newState)
 
-  expect(ComponentStateViewStates.get(7)).toEqual({ newState, oldState, scheduledState: newState })
+  expect(ComponentStateViewStates.get(7)).toStrictEqual({ newState, oldState, scheduledState: newState })
 })
 
 const invalidStates: readonly (readonly [unknown, string])[] = [

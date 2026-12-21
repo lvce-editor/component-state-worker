@@ -2,19 +2,19 @@ import { expect, test } from '@jest/globals'
 import * as CreateValueSchema from '../src/parts/CreateValueSchema/CreateValueSchema.ts'
 
 test('describes null', () => {
-  expect(CreateValueSchema.createValueSchema(null)).toEqual({ type: 'null' })
+  expect(CreateValueSchema.createValueSchema(null)).toStrictEqual({ type: 'null' })
 })
 
 test.each([true, false])('describes boolean %j', (value) => {
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({ type: 'boolean' })
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({ type: 'boolean' })
 })
 
 test.each([0, 1, -1, 1.5, -0.25, Number.MAX_SAFE_INTEGER])('describes number %j without restricting it to integers', (value) => {
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({ type: 'number' })
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({ type: 'number' })
 })
 
 test.each(['', 'hello', '42', 'true', 'line one\nline two', '日本語'])('describes string %j without inferring its contents', (value) => {
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({ type: 'string' })
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({ type: 'string' })
 })
 
 test.each([
@@ -24,7 +24,7 @@ test.each([
   { value: [null, true, 1, 'hello'] },
   { value: [{ nested: { value: 1 } }] },
 ] as const)('describes array $value without constraining its items', ({ value }) => {
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({ type: 'array' })
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({ type: 'array' })
 })
 
 test.each([
@@ -33,15 +33,15 @@ test.each([
   { label: 'symbol', value: Symbol('value') },
   { label: 'function', value: (): number => 1 },
 ] as const)('leaves $label unconstrained', ({ value }) => {
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({})
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({})
 })
 
 test('allows new properties on an empty object', () => {
-  expect(CreateValueSchema.createValueSchema({})).toEqual({ additionalProperties: true, properties: {}, type: 'object' })
+  expect(CreateValueSchema.createValueSchema({})).toStrictEqual({ additionalProperties: true, properties: {}, type: 'object' })
 })
 
 test('describes mixed object properties', () => {
-  expect(CreateValueSchema.createValueSchema({ count: 1, enabled: false, items: [1], label: '', nullable: null })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ count: 1, enabled: false, items: [1], label: '', nullable: null })).toStrictEqual({
     additionalProperties: true,
     properties: {
       count: { type: 'number' },
@@ -55,7 +55,7 @@ test('describes mixed object properties', () => {
 })
 
 test('recursively describes nested objects and allows new properties at every level', () => {
-  expect(CreateValueSchema.createValueSchema({ outer: { inner: { label: 'hello' } } })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ outer: { inner: { label: 'hello' } } })).toStrictEqual({
     additionalProperties: true,
     properties: {
       outer: {
@@ -71,7 +71,7 @@ test('recursively describes nested objects and allows new properties at every le
 })
 
 test('omits undefined properties at every level while retaining null', () => {
-  expect(CreateValueSchema.createValueSchema({ nested: { nullable: null, omitted: undefined }, omitted: undefined })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ nested: { nullable: null, omitted: undefined }, omitted: undefined })).toStrictEqual({
     additionalProperties: true,
     properties: {
       nested: { additionalProperties: true, properties: { nullable: { type: 'null' } }, type: 'object' },
@@ -81,7 +81,7 @@ test('omits undefined properties at every level while retaining null', () => {
 })
 
 test('describes an object containing only undefined properties as an empty object', () => {
-  expect(CreateValueSchema.createValueSchema({ omitted: undefined })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ omitted: undefined })).toStrictEqual({
     additionalProperties: true,
     properties: {},
     type: 'object',
@@ -89,7 +89,7 @@ test('describes an object containing only undefined properties as an empty objec
 })
 
 test('keeps unsupported object property values unconstrained', () => {
-  expect(CreateValueSchema.createValueSchema({ callback: () => 1, count: 1n, symbol: Symbol('value') })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ callback: () => 1, count: 1n, symbol: Symbol('value') })).toStrictEqual({
     additionalProperties: true,
     properties: { callback: {}, count: {}, symbol: {} },
     type: 'object',
@@ -99,7 +99,7 @@ test('keeps unsupported object property values unconstrained', () => {
 test.each([{}, { 'live-component-state:///10.json': '/file-icons/json.svg' }, { first: '/first.svg', second: '/second.svg' }] as const)(
   'describes fileIconCache %j as a string dictionary without fixing its keys',
   (value) => {
-    expect(CreateValueSchema.createValueSchema(value, 'fileIconCache')).toEqual({
+    expect(CreateValueSchema.createValueSchema(value, 'fileIconCache')).toStrictEqual({
       additionalProperties: { type: 'string' },
       type: 'object',
     })
@@ -107,7 +107,7 @@ test.each([{}, { 'live-component-state:///10.json': '/file-icons/json.svg' }, { 
 )
 
 test('recognizes fileIconCache inside nested objects', () => {
-  expect(CreateValueSchema.createValueSchema({ nested: { fileIconCache: { file: '/file.svg' } } })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ nested: { fileIconCache: { file: '/file.svg' } } })).toStrictEqual({
     additionalProperties: true,
     properties: {
       nested: {
@@ -121,7 +121,7 @@ test('recognizes fileIconCache inside nested objects', () => {
 })
 
 test.each(['', 'icons', 'FileIconCache', 'fileIconCacheExtra'])('infers ordinary object properties for property name %j', (propertyName) => {
-  expect(CreateValueSchema.createValueSchema({ file: '/file.svg' }, propertyName)).toEqual({
+  expect(CreateValueSchema.createValueSchema({ file: '/file.svg' }, propertyName)).toStrictEqual({
     additionalProperties: true,
     properties: { file: { type: 'string' } },
     type: 'object',
@@ -135,7 +135,7 @@ test.each([
   { type: 'number', value: 1 },
   { type: 'boolean', value: false },
 ] as const)('preserves $type values named fileIconCache', ({ type, value }) => {
-  expect(CreateValueSchema.createValueSchema(value, 'fileIconCache')).toEqual({ type })
+  expect(CreateValueSchema.createValueSchema(value, 'fileIconCache')).toStrictEqual({ type })
 })
 
 test('ignores inherited, non-enumerable, and symbol properties', () => {
@@ -146,7 +146,7 @@ test('ignores inherited, non-enumerable, and symbol properties', () => {
     visible: { enumerable: true, value: 'hello' },
   })
 
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({
     additionalProperties: true,
     properties: { visible: { type: 'string' } },
     type: 'object',
@@ -157,7 +157,7 @@ test('supports objects without a prototype', () => {
   const value = Object.create(null)
   Object.defineProperty(value, 'count', { enumerable: true, value: 1 })
 
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({
     additionalProperties: true,
     properties: { count: { type: 'number' } },
     type: 'object',
@@ -167,6 +167,7 @@ test('supports objects without a prototype', () => {
 test('preserves property names that overlap with Object.prototype', () => {
   const value = { ['__proto__']: 'value', constructor: 1, toString: false }
 
+  // eslint-disable-next-line jest/prefer-strict-equal -- toStrictEqual compares `constructor` by reference, and these objects have an own `constructor` property
   expect(CreateValueSchema.createValueSchema(value)).toEqual({
     additionalProperties: true,
     properties: { ['__proto__']: { type: 'string' }, constructor: { type: 'number' }, toString: { type: 'boolean' } },
@@ -178,7 +179,7 @@ test('handles shared nested objects independently', () => {
   const child = { label: 'hello' }
   const childSchema = { additionalProperties: true, properties: { label: { type: 'string' } }, type: 'object' }
 
-  expect(CreateValueSchema.createValueSchema({ first: child, second: child })).toEqual({
+  expect(CreateValueSchema.createValueSchema({ first: child, second: child })).toStrictEqual({
     additionalProperties: true,
     properties: { first: childSchema, second: childSchema },
     type: 'object',
@@ -190,7 +191,7 @@ test('does not mutate a frozen snapshot', () => {
   const items = Object.freeze([1, 2])
   const value = Object.freeze({ items, nested })
 
-  expect(CreateValueSchema.createValueSchema(value)).toEqual({
+  expect(CreateValueSchema.createValueSchema(value)).toStrictEqual({
     additionalProperties: true,
     properties: {
       items: { type: 'array' },
@@ -198,5 +199,5 @@ test('does not mutate a frozen snapshot', () => {
     },
     type: 'object',
   })
-  expect(value).toEqual({ items: [1, 2], nested: { count: 1, omitted: undefined } })
+  expect(value).toStrictEqual({ items: [1, 2], nested: { count: 1, omitted: undefined } })
 })
