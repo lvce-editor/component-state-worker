@@ -21,6 +21,7 @@ workflows:
         - 'actions/cache@v6'
         - 'actions/checkout@v7'
         - 'actions/setup-node@v6'
+        - 'actions/upload-artifact@v7'
         - 'softprops/action-gh-release@v2'
 dependencies:
     'actions/cache@v6':

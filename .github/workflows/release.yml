@@ -5,11 +5,10 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
-  id-token: write
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build-release:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -33,6 +32,40 @@ jobs:
       - run: npm test
       - run: npm run type-check
       - run: npm run lint
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: ./.tmp/dist
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish-release:
+    name: publish-release
+    needs: build-release
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download package artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name dist --dir ./.tmp/dist
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
       - run: npm publish --access public
         working-directory: ./.tmp/dist
+
+  create-release:
+    name: create-release
+    needs: publish-release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
       - uses: softprops/action-gh-release@v2
