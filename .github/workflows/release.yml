@@ -35,6 +35,4 @@ jobs:
       - run: npm run lint
       - run: npm publish --access public
         working-directory: ./.tmp/dist
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - uses: softprops/action-gh-release@v2
