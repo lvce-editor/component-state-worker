@@ -14,7 +14,6 @@ import { resize } from '../src/parts/Resize/Resize.ts'
 jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
   RendererWorker: {
     getComponents: jest.fn(),
-    getPreference: jest.fn(),
     invoke: jest.fn(),
   },
 }))
@@ -22,6 +21,15 @@ jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
 jest.unstable_mockModule('../src/parts/MenuWorker/MenuWorker.ts', () => ({
   show2: jest.fn(),
 }))
+
+// loadContent reads both preferences with one Preferences.getMany request; the other invoke calls answer by method name.
+const mockLoadContentInvoke = (components: unknown, preference: unknown, state?: unknown): void => {
+  jest.mocked(RendererWorker.invoke).mockImplementation(async (method: unknown, ...args: readonly unknown[]) => {
+    if (method === 'ComponentState.getComponents') return components
+    if (method === 'Preferences.getMany') return (args[0] as readonly string[]).map(() => preference)
+    return state
+  })
+}
 
 const MenuWorker = await import('../src/parts/MenuWorker/MenuWorker.ts')
 const { RendererWorker } = await import('@lvce-editor/rpc-registry')
@@ -56,14 +64,16 @@ test('hides unavailable components by default', async () => {
     { displayName: 'Editor', domAvailable: true, editable: false, moduleId: 'Editor', uid: 10 },
     { displayName: 'Secrets', domAvailable: false, editable: false, moduleId: 'Secrets', savedStateAvailable: true, uid: 11 },
   ]
-  jest.mocked(RendererWorker.invoke).mockResolvedValue(components)
-  jest.mocked(RendererWorker.getPreference).mockResolvedValue(false)
+  mockLoadContentInvoke(components, false)
   create(7, 1, 2, 300, 400)
   const initial = ComponentStateViewStates.get(7).newState
 
   await expect(loadContent(initial)).resolves.toMatchObject({ components: [components[0], components[2]], loaded: true })
-  expect(RendererWorker.getPreference).toHaveBeenCalledWith('componentStateView.showUnavailableComponents')
-  expect(RendererWorker.invoke).toHaveBeenCalledTimes(1)
+  expect(RendererWorker.invoke).toHaveBeenCalledWith('Preferences.getMany', [
+    'componentStateView.showUnavailableComponents',
+    'componentStateView.showStateSize',
+  ])
+  expect(RendererWorker.invoke).toHaveBeenCalledTimes(2)
 })
 
 test('shows unavailable components when configured', async () => {
@@ -71,8 +81,7 @@ test('shows unavailable components when configured', async () => {
     { displayName: 'Explorer', domAvailable: true, editable: true, moduleId: 'Explorer', uid: 9 },
     { displayName: 'Editor', domAvailable: true, editable: false, moduleId: 'Editor', uid: 10 },
   ]
-  jest.mocked(RendererWorker.invoke).mockResolvedValue(components)
-  jest.mocked(RendererWorker.getPreference).mockResolvedValue(true)
+  mockLoadContentInvoke(components, true)
   create(7, 1, 2, 300, 400)
   const initial = ComponentStateViewStates.get(7).newState
 
@@ -85,8 +94,7 @@ test('loads component state sizes only when configured', async () => {
     { displayName: 'Editor', domAvailable: true, editable: false, moduleId: 'Editor', uid: 10 },
   ]
   const state = { focusedIndex: 2, uid: 9 }
-  jest.mocked(RendererWorker.invoke).mockResolvedValueOnce(components).mockResolvedValueOnce(state)
-  jest.mocked(RendererWorker.getPreference).mockResolvedValue(true)
+  mockLoadContentInvoke(components, true, state)
   create(7, 1, 2, 300, 400)
   const initial = ComponentStateViewStates.get(7).newState
 
@@ -95,7 +103,7 @@ test('loads component state sizes only when configured', async () => {
     loaded: true,
   })
   expect(RendererWorker.invoke).toHaveBeenNthCalledWith(1, 'ComponentState.getComponents', 7)
-  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(2, 'ComponentState.getState', 9)
+  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(3, 'ComponentState.getState', 9)
 })
 
 test('keeps components usable when loading a component state size fails', async () => {
@@ -103,13 +111,16 @@ test('keeps components usable when loading a component state size fails', async 
     { displayName: 'Explorer', domAvailable: true, editable: true, moduleId: 'Explorer', uid: 9 },
     { displayName: 'Editor', domAvailable: true, editable: false, moduleId: 'Editor', uid: 10 },
   ]
-  jest.mocked(RendererWorker.invoke).mockResolvedValueOnce(components).mockRejectedValueOnce(new Error('state unavailable'))
-  jest.mocked(RendererWorker.getPreference).mockResolvedValue(true)
+  jest
+    .mocked(RendererWorker.invoke)
+    .mockResolvedValueOnce(components)
+    .mockResolvedValueOnce([true, true])
+    .mockRejectedValueOnce(new Error('state unavailable'))
   create(7, 1, 2, 300, 400)
   const initial = ComponentStateViewStates.get(7).newState
 
   await expect(loadContent(initial)).resolves.toMatchObject({ components, loaded: true })
-  expect(RendererWorker.invoke).toHaveBeenCalledTimes(2)
+  expect(RendererWorker.invoke).toHaveBeenCalledTimes(3)
 })
 
 test('refreshes component state sizes once for the refreshed component list', async () => {
@@ -118,24 +129,24 @@ test('refreshes component state sizes once for the refreshed component list', as
   jest
     .mocked(RendererWorker.invoke)
     .mockResolvedValueOnce(components)
+    .mockResolvedValueOnce([false, true])
     .mockResolvedValueOnce(state)
     .mockResolvedValueOnce(components)
+    .mockResolvedValueOnce([false, true])
     .mockResolvedValueOnce(state)
-  jest.mocked(RendererWorker.getPreference).mockImplementation(async (key) => key === 'componentStateView.showStateSize')
   create(7, 1, 2, 300, 400)
   const initial = ComponentStateViewStates.get(7).newState
 
   const loaded = await loadContent(initial)
   await expect(refresh(loaded)).resolves.toMatchObject({ components: [{ ...components[0], stateSize: JSON.stringify(state).length }] })
-  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(2, 'ComponentState.getState', 9)
-  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(4, 'ComponentState.getState', 9)
+  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(3, 'ComponentState.getState', 9)
+  expect(RendererWorker.invoke).toHaveBeenNthCalledWith(6, 'ComponentState.getState', 9)
 })
 
 test('refreshes the live component list', async () => {
   const initialComponents = [{ displayName: 'Explorer', domAvailable: true, editable: true, moduleId: 'Explorer', uid: 9 }]
   const refreshedComponents = [...initialComponents, { displayName: 'Search', domAvailable: true, editable: true, moduleId: 'Search', uid: 10 }]
-  jest.mocked(RendererWorker.invoke).mockResolvedValue(refreshedComponents)
-  jest.mocked(RendererWorker.getPreference).mockResolvedValue(false)
+  mockLoadContentInvoke(refreshedComponents, false)
   create(7, 1, 2, 300, 400)
   const initial = {
     ...ComponentStateViewStates.get(7).newState,
@@ -144,7 +155,7 @@ test('refreshes the live component list', async () => {
   }
 
   await expect(refresh(initial)).resolves.toMatchObject({ components: refreshedComponents, loaded: true })
-  expect(RendererWorker.invoke).toHaveBeenCalledTimes(1)
+  expect(RendererWorker.invoke).toHaveBeenCalledTimes(2)
 })
 
 test('returns no diff or render commands for unchanged state', () => {
@@ -413,7 +424,7 @@ test('keeps requests from two component inspectors tied to their own view', asyn
     create(uid, 0, 0, 100, 100)
     const state = ComponentStateViewStates.get(uid).newState
     const loadedState = await loadContent(state)
-    expect(RendererWorker.invoke).toHaveBeenLastCalledWith('ComponentState.getComponents', uid)
+    expect(RendererWorker.invoke).toHaveBeenCalledWith('ComponentState.getComponents', uid)
     await handleClick(loadedState, String(uid + 1))
     expect(RendererWorker.invoke).toHaveBeenLastCalledWith(
       'Application.executeForView',
