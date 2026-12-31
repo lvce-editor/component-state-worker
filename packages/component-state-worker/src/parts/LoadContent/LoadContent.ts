@@ -27,11 +27,13 @@ const getComponentsWithStateSizes = async (components: readonly ComponentInfo[])
 
 export const loadContent = async (state: ComponentStateViewState): Promise<ComponentStateViewState> => {
   const { uid: viewUid } = state
-  const [components, showUnavailableComponents, showStateSize] = await Promise.all([
+  const [components, preferences] = await Promise.all([
     RendererWorker.invoke('ComponentState.getComponents', viewUid) as Promise<readonly ComponentInfo[]>,
-    RendererWorker.getPreference('componentStateView.showUnavailableComponents'),
-    RendererWorker.getPreference('componentStateView.showStateSize'),
+    RendererWorker.invoke('Preferences.getMany', ['componentStateView.showUnavailableComponents', 'componentStateView.showStateSize']) as Promise<
+      readonly unknown[]
+    >,
   ])
+  const [showUnavailableComponents, showStateSize] = preferences
   const visibleComponents =
     showUnavailableComponents === true ? components : components.filter((component) => component.editable || component.savedStateAvailable)
   const loadedComponents = showStateSize === true ? await getComponentsWithStateSizes(visibleComponents) : visibleComponents
