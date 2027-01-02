@@ -10,8 +10,7 @@ export const name = 'viewlet.component-state-show-dom'
 
 export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, ExtensionSearch, FileSystem, Locator, Workspace }) => {
   const checkDom = async (moduleId: string): Promise<void> => {
-    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+    const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
     const component = components.find((item) => item.moduleId === moduleId)
     if (!component?.domAvailable) {
       throw new Error(`Expected a DOM API for ${moduleId}`)
@@ -39,7 +38,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Ext
     await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
     const editorView = Locator('.Editor')
     await expect(editorView).toContainText('childCount')
-    const dom = await Editor.getTextAsJson()
+    const dom = await Editor.getTextAsJson<any>()
     if (!Array.isArray(dom) || dom.every((node) => !node.className?.split(' ').includes(moduleId))) {
       throw new Error(`Expected ${moduleId} virtual DOM, got ${JSON.stringify(dom)}`)
     }

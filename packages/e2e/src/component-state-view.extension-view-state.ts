@@ -12,7 +12,7 @@ export const skip = 1
 
 export const test: Test = async ({ ActivityBar, ComponentState, Developer, Editor, expect, Extension, Locator }) => {
   const uri = import.meta.resolve('../fixtures/sample.stateful-extension-view')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await ActivityBar.toggleActivityBarItem('sample.views.stateful')
 
   const extensionViewContent = Locator('.ExtensionView', { hasText: 'Extension count:' })

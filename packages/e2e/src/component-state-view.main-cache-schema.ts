@@ -21,7 +21,7 @@ export const test: Test = async ({ Command, ComponentState, Editor, FileSystem, 
   await FileSystem.writeFile(uri, JSON.stringify({ $schema: schemaUri, fileIconCache }, null, 2))
   await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
-  const editorId = (await Command.execute('GetActiveEditor.getActiveEditorId')) as number
+  const editorId = await Command.execute<number>('GetActiveEditor.getActiveEditorId')
   await Editor.shouldHaveDiagnosticProviderResult([], editorId)
 
   await Editor.setJsonAsText({ $schema: schemaUri, fileIconCache: { 'file:///invalid.json': 123 } })

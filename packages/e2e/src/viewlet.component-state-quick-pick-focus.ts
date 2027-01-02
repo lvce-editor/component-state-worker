@@ -14,7 +14,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -27,7 +27,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
   const input = Locator('#QuickPick .InputBox')
   await expect(input).toBeFocused()
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const editorComponents = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const editorComponents = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const editor = editorComponents.find((component) => component.moduleId === 'Editor' || component.moduleId === 'EditorText')
   if (!editor) {
     throw new Error('Expected an editor component')
@@ -37,11 +37,11 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Q
 
   for (const focusedIndex of [1, 0, 1]) {
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    const state = await Command.execute('ComponentState.getState', explorer.uid)
+    const state = await Command.execute<any>('ComponentState.getState', explorer.uid)
     await FileSystem.writeFile(uri, JSON.stringify({ ...state, focused: true, focusedIndex }))
     await waitForState(
       async () => {
-        const document = await Command.execute('GetActiveEditor.getTextDocument')
+        const document = await Command.execute<any>('GetActiveEditor.getTextDocument')
         return JSON.parse(document.text)
       },
       (value) => value.focusedIndex === focusedIndex,

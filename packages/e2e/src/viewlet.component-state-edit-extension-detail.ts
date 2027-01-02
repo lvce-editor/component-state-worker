@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Loc
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'ExtensionDetail')
   if (!component?.editable) {
     throw new Error(`Expected an editable ExtensionDetail component, got ${JSON.stringify(components)}`)
@@ -31,11 +31,11 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Loc
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('{')
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   await Editor.setJsonAsText({ ...state, name: 'Live State Extension' })
   await waitForState(
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    async () => Command.execute('ComponentState.getState', component.uid),
+    async () => Command.execute<any>('ComponentState.getState', component.uid),
     (value) => value.name === 'Live State Extension',
     'the live extension name',
   )
@@ -43,7 +43,7 @@ export const test: Test = async ({ Command, Editor, expect, ExtensionDetail, Loc
 
   await waitForState(
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    async () => Command.execute('ComponentState.getState', component.uid),
+    async () => Command.execute<any>('ComponentState.getState', component.uid),
     (value) => value.name === 'Live State Extension',
     'the saved extension name',
   )

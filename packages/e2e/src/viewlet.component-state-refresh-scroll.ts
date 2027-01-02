@@ -12,7 +12,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const explorerView = Locator('.Explorer')
   await expect(explorerView).toBeVisible()
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -27,17 +27,17 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(firstLine).toHaveText('7')
   for (const focusedIndex of [1, 0, 1]) {
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    const state = await Command.execute('ComponentState.getState', explorer.uid)
+    const state = await Command.execute<any>('ComponentState.getState', explorer.uid)
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex })
     await waitForState(
-      () => Editor.getTextAsJson(),
+      () => Editor.getTextAsJson<any>(),
       (value) => value.focusedIndex === focusedIndex,
       `live focusedIndex ${focusedIndex}`,
       2000,
     )
     await expect(firstLine).toHaveText('7')
-    const actualSelections = await Command.execute('GetActiveEditor.getSelections')
+    const actualSelections = await Command.execute<any>('GetActiveEditor.getSelections')
     if (JSON.stringify(actualSelections) !== JSON.stringify(selections)) {
       throw new Error(`Component state refresh changed the selection: ${JSON.stringify(actualSelections)}`)
     }

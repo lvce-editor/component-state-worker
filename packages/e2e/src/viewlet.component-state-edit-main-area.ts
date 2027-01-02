@@ -13,7 +13,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Main')
   if (!component?.editable) {
     throw new Error(`Expected an editable Main component, got ${JSON.stringify(components)}`)
@@ -26,7 +26,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('{')
   const state = await waitForState(
-    () => Editor.getTextAsJson(),
+    () => Editor.getTextAsJson<any>(),
     ({ layout }) => {
       const { activeGroupId, groups } = layout
       const activeGroup = groups.find((group: { readonly id: number }) => group.id === activeGroupId)
@@ -39,14 +39,14 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   await Editor.setJsonAsText({ ...state, dragOverlay })
   const liveDragOverlay = Locator('.Main .DragOverlay')
   await expect(liveDragOverlay).toBeVisible()
-  const currentState = await Editor.getTextAsJson()
+  const currentState = await Editor.getTextAsJson<any>()
   if (!currentState.dragOverlay) {
     throw new Error('Live Main state editor was overwritten before save')
   }
   await Main.save()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await Command.execute<any>('ComponentState.getState', component.uid)
   if (updatedState.dragOverlay?.width !== 80) {
     throw new Error(`Expected Main drag overlay to update, got ${JSON.stringify(updatedState.dragOverlay)}`)
   }

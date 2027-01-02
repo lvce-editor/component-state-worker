@@ -37,7 +37,7 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Fi
   await expect(selectedTabTitle).toHaveText(`${explorer.uid}.json`)
   await expect(editor).toBeVisible()
 
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   if (JSON.stringify(state) !== JSON.stringify(fileState)) {
     throw new Error('Expected the editor content to match the live file-system provider content')
   }

@@ -27,7 +27,7 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await card.click()
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   await expect(editor).toBeVisible()
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   const { columnCount, components: viewComponents, loaded, uid } = state
   if (typeof columnCount !== 'number' || typeof loaded !== 'boolean' || uid !== component.uid || !Array.isArray(viewComponents)) {
     throw new Error(`Expected the ComponentState view state for uid ${component.uid}, got ${JSON.stringify(state)}`)

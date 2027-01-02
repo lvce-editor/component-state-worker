@@ -12,7 +12,7 @@ export default defineConfig([
     ...nvmrcConfig,
     rules: {
       ...nvmrcConfig.rules,
-      'nvmrc/valid-version': ['error', { maximumVersion: '26.12.1' }],
+      'nvmrc/valid-version': ['error', { maximumVersion: '26.15.1' }],
     },
   })),
   ...config.recommendedE2e,
@@ -22,5 +22,15 @@ export default defineConfig([
       '@cspell/spellchecker': 'off',
       'jest/no-restricted-jest-methods': 'off',
     },
+  },
+  {
+    // test-worker's Test parameter type is not readonly, so this rule reports unchanged e2e files.
+    files: ['packages/e2e/**'],
+    rules: { '@typescript-eslint/prefer-readonly-parameter-types': 'off' },
+  },
+  {
+    // Component states are arbitrary JSON values that the tests read and edit.
+    files: ['packages/e2e/**'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
 ])

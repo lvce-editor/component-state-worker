@@ -16,7 +16,7 @@ export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, M
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Settings')
   if (!component?.editable) {
     throw new Error(`Expected an editable Settings component, got ${JSON.stringify(components)}`)
@@ -28,7 +28,7 @@ export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, M
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('{')
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   const { id } = state
   if (id !== component.uid) {
     throw new Error(`Expected Settings state id ${component.uid}, got ${id}`)
@@ -38,7 +38,7 @@ export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, M
   await Main.save()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await Command.execute<any>('ComponentState.getState', component.uid)
   if (updatedState.searchValue !== 'editor') {
     throw new Error(`Expected Settings search value to update, got ${updatedState.searchValue}`)
   }
@@ -56,7 +56,7 @@ export const test: Test = async ({ Command, Editor, expect, KeyBoard, Locator, M
   await searchInput.type('font')
   await waitForState(
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    async () => Command.execute('ComponentState.getState', component.uid),
+    async () => Command.execute<any>('ComponentState.getState', component.uid),
     (value) => value.searchValue === 'font',
     'Settings state to refresh after UI interaction',
   )

@@ -29,7 +29,7 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await card.click()
   const editor = Locator('.Editor')
   await expect(editor).toBeVisible()
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   const { uid } = state
   if (uid !== component.uid) {
     throw new Error(`Expected ExtensionDetail state uid ${component.uid}, got ${uid}`)

@@ -9,7 +9,7 @@ interface ComponentInfo {
 
 export const name = 'viewlet.component-state-edit-explorer'
 
-export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, Editor, expect, Explorer, FileSystem, Locator, Main, Settings, Workspace }) => {
   await Command.execute('ExtensionManagement.activateByEvent', 'onLanguage:json')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.handleExtensionsChanged')
@@ -31,7 +31,7 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   await expect(componentView).toBeVisible()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer || !explorer.editable) {
     throw new Error(`Expected an editable Explorer component, got ${JSON.stringify(components)}`)
@@ -46,20 +46,20 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   await expect(selectedTabTitle).toHaveText(`${explorer.uid}.json`)
   await Explorer.focusIndex(1)
   await waitForState(
-    () => Editor.getTextAsJson(),
+    () => Editor.getTextAsJson<any>(),
     ({ focusedIndex }) => focusedIndex === 1,
     'Explorer focusedIndex 1',
   )
 
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   await Editor.setDeltaY(120)
   const firstVisibleLine = Locator('.Editor .LineNumber').nth(0)
   await expect(firstVisibleLine).toBeVisible()
   await expect(firstVisibleLine).toHaveText('7')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  await Command.execute('ComponentState.setState', explorer.uid, state)
+
+  await ComponentState.setState(explorer.uid, state)
   await waitForState(
-    () => Editor.getTextAsJson(),
+    () => Editor.getTextAsJson<any>(),
     ({ focusedIndex }) => focusedIndex === 1,
     'unchanged Explorer focusedIndex',
   )
@@ -70,7 +70,7 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   await Main.save()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const updatedState = await Command.execute('ComponentState.getState', explorer.uid)
+  const updatedState = await Command.execute<any>('ComponentState.getState', explorer.uid)
   if (updatedState.focusedIndex !== 0) {
     throw new Error(`Expected Explorer focusedIndex to be 0, got ${updatedState.focusedIndex}`)
   }
