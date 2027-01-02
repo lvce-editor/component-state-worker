@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   await Main.closeAllEditors()
   await Main.openUri(`live-component-state:///${explorer.uid}.json`)
   await Editor.setText(`{\n  "$schema": "live-component-state:///schemas/${explorer.uid}.json",\n  "focusedIndex": "first"\n}\n`)
-  const editorId = (await Command.execute('GetActiveEditor.getActiveEditorId')) as number
+  const editorId = await Command.execute<number>('GetActiveEditor.getActiveEditorId')
   await Editor.shouldHaveDiagnosticProviderResult(
     [
       {

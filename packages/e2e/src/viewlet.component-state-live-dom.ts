@@ -16,7 +16,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   await expect(firstItem).toBeVisible()
   await expect(secondItem).toBeVisible()
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const explorer = components.find((component) => component.moduleId === 'Explorer')
   if (!explorer) {
     throw new Error('Expected a live Explorer component')
@@ -26,12 +26,12 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
 
   for (const focusedIndex of [1, 0, 1]) {
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    const state = await Command.execute('ComponentState.getState', explorer.uid)
+    const state = await Command.execute<any>('ComponentState.getState', explorer.uid)
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex })
     await waitForState(
       async () => {
-        const document = await Command.execute('GetActiveEditor.getTextDocument')
+        const document = await Command.execute<any>('GetActiveEditor.getTextDocument')
         return JSON.parse(document.text) as readonly { readonly id?: string; readonly ariaLabel?: string }[]
       },
       (dom) => dom.find((node) => node.id === 'TreeItemActive')?.ariaLabel === (focusedIndex === 0 ? 'a.txt' : 'b.txt'),
@@ -40,7 +40,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
     )
   }
 
-  const dom = await Command.execute('ComponentState.getDom', explorer.uid)
+  const dom = await Command.execute<any>('ComponentState.getDom', explorer.uid)
   const preview = [{ ...dom[0], childCount: 0, className: [dom[0].className, 'EditedDom'].join(' ') }]
   await Command.execute('ComponentState.setDom', explorer.uid, preview)
   const previewExplorer = Locator('.Explorer.EditedDom')
@@ -51,7 +51,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
     throw new Error('The virtual DOM file must reflect the displayed preview')
   }
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const state = await Command.execute('ComponentState.getState', explorer.uid)
+  const state = await Command.execute<any>('ComponentState.getState', explorer.uid)
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ComponentState.setState', explorer.uid, { ...state, focusedIndex: 0 })
   await expect(firstItem).toBeVisible()

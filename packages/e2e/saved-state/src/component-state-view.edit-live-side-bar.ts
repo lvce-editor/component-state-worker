@@ -24,7 +24,7 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Lo
 
   const selectedTabTitle = Locator('.MainTabSelected .TabTitle')
   await expect(selectedTabTitle).toHaveText(`${uid}.json`)
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   const { childUid, uid: stateUid } = state
   if (stateUid !== uid) {
     throw new Error(`Expected SideBar state uid ${uid}, got ${stateUid}`)

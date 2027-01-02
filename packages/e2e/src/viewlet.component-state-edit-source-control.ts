@@ -12,11 +12,11 @@ export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extensi
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, 'content')
   const extensionUri = new URL('../fixtures/sample.source-control-save-badge', import.meta.url).href
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await Workspace.setUri(tmpDir)
   await Extension.enableWorkspace('sample.source-control-save-badge')
   await ActivityBar.handleExtensionsChanged()
-  const activationResult = await Command.execute('ExtensionManagement.activateByEvent', 'onSourceControl:memfs', '', 0)
+  const activationResult = await Command.execute<any>('ExtensionManagement.activateByEvent', 'onSourceControl:memfs', '', 0)
   if (activationResult.error) {
     throw activationResult.error
   }
@@ -28,7 +28,7 @@ export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extensi
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Source Control')
   if (!component?.editable) {
     throw new Error(`Expected an editable Source Control component, got ${JSON.stringify(components)}`)
@@ -40,13 +40,13 @@ export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extensi
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('{')
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   await Editor.setJsonAsText({ ...state, inputSource: 2, inputValue: 'live state commit' })
   await expect(sourceControlInput).toHaveValue('live state commit')
   await Main.save()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await Command.execute<any>('ComponentState.getState', component.uid)
   if (updatedState.inputValue !== 'live state commit') {
     throw new Error(`Expected Source Control input value to update, got ${updatedState.inputValue}`)
   }

@@ -15,7 +15,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, SideB
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Search')
   if (!component?.editable) {
     throw new Error(`Expected an editable Search component, got ${JSON.stringify(components)}`)
@@ -27,12 +27,12 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, SideB
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('{')
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   await Editor.setJsonAsText({ ...state, inputSource: 2, value: 'live state query' })
   await Main.save()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await Command.execute<any>('ComponentState.getState', component.uid)
   if (updatedState.value !== 'live state query') {
     throw new Error(`Expected Search value to update, got ${updatedState.value}`)
   }

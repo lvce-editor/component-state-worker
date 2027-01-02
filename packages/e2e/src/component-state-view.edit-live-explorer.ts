@@ -30,7 +30,7 @@ export const test: Test = async ({ ComponentState, Developer, Editor, expect, Fi
   await Locator(`.ComponentStateCard[data-uid="${explorer.uid}"]`).click()
   await expect(selectedTabTitle).toHaveText(`${explorer.uid}.json`)
   await expect(editor).toBeVisible()
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   await Editor.setJsonAsText({ ...state, focusedIndex: 1 })
 
   const updatedState = await ComponentState.getState<{ readonly focusedIndex: number }>(explorer.uid)

@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'SimpleBrowser')
   if (!component?.editable) {
     throw new Error(`Expected an editable SimpleBrowser component, got ${JSON.stringify(components)}`)
@@ -31,12 +31,12 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main }) => 
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('{')
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   await Editor.setJsonAsText({ ...state, inputValue: 'Live browser state' })
   await Main.save()
 
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const updatedState = await Command.execute('ComponentState.getState', component.uid)
+  const updatedState = await Command.execute<any>('ComponentState.getState', component.uid)
   if (updatedState.inputValue !== 'Live browser state') {
     throw new Error(`Expected SimpleBrowser input to update, got ${JSON.stringify(updatedState.inputValue)}`)
   }

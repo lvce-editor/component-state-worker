@@ -13,10 +13,12 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   await expect(problemsView).toBeVisible()
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly (ComponentInfo & {
-    readonly domAvailable: boolean
-  })[]
+
+  const components = await Command.execute<
+    readonly (ComponentInfo & {
+      readonly domAvailable: boolean
+    })[]
+  >('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Problems')
   if (!component?.editable || !component.domAvailable) {
     throw new Error('Expected Problems to support state and DOM inspection')
@@ -42,7 +44,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editorView = Locator('.Editor')
   await expect(editorView).toContainText('childCount')
-  const dom = await Editor.getTextAsJson()
+  const dom = await Editor.getTextAsJson<any>()
   if (!Array.isArray(dom) || dom.every((node) => !node.className?.split(' ').includes('Problems'))) {
     throw new Error('Expected Problems virtual DOM')
   }

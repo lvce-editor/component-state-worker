@@ -2,10 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'component-state-view.edit-live-process-explorer'
 
-export const test: Test = async ({ Command, ComponentState, Developer, Editor, expect, Locator, Settings }) => {
+export const test: Test = async ({ ComponentState, Developer, Editor, expect, Locator, ProcessExplorer, Settings }) => {
   await Settings.update({ 'editor.fontFamily': 'monospace' })
   await Developer.openProcessExplorer()
-  await Command.execute('ProcessExplorer.setUpdateInterval', 0)
+  await ProcessExplorer.setUpdateInterval(0)
   const processExplorer = Locator('.ProcessExplorer')
   await expect(processExplorer).toBeVisible()
   await Developer.openComponentState()
@@ -28,7 +28,7 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editor = Locator('.Editor')
   await expect(editor).toBeVisible()
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   const { uid } = state
   if (uid !== component.uid) {
     throw new Error(`Expected ProcessExplorer state uid ${component.uid}, got ${uid}`)

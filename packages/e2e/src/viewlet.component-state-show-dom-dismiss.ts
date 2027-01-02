@@ -9,10 +9,12 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   await Main.openUri(uri)
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openComponentState')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly (ComponentInfo & {
-    readonly domAvailable: boolean
-  })[]
+
+  const components = await Command.execute<
+    readonly (ComponentInfo & {
+      readonly domAvailable: boolean
+    })[]
+  >('ComponentState.getComponents')
   const titleBar = components.find((item) => item.moduleId === 'TitleBar')
   const statusBar = components.find((item) => item.moduleId === 'StatusBar')
   if (!titleBar?.domAvailable || !statusBar?.domAvailable) {
@@ -55,7 +57,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   await showDom.click()
   await expect(menu2).toBeHidden()
   await expect(selectedTabTitle).toHaveText(`${statusBar.uid}.json`)
-  const dom = await Editor.getTextAsJson()
+  const dom = await Editor.getTextAsJson<any>()
   if (!Array.isArray(dom) || dom.every((node) => !node.className?.split(' ').includes('StatusBar'))) {
     throw new Error('Expected StatusBar DOM after reopening the menu on its card')
   }

@@ -22,7 +22,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
 
   const assertComponents = async (): Promise<readonly ComponentInfo[]> => {
     // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-    const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+    const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
     const editableComponents = components.filter((component) => component.editable)
     if (editableComponents.length === 0) {
       throw new Error('Expected live components without manually refreshing')

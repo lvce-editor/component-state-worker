@@ -11,11 +11,11 @@ interface ComponentInfo {
 export const name = 'viewlet.component-state-extension-names'
 
 export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extension, Locator }) => {
-  await Extension.addWebExtension(new URL('../fixtures/sample.component-state-extension-names/', import.meta.url).href)
+  await using _extension = await Extension.addWebExtension(new URL('../fixtures/sample.component-state-extension-names/', import.meta.url).href)
   await Extension.enableWorkspace('sample.component-state-extension-names')
   await ActivityBar.handleExtensionsChanged()
 
-  const activation = await Command.execute('ExtensionManagement.activateByEvent', 'onView:sample.component-state-hetzner', '', 0)
+  const activation = await Command.execute<any>('ExtensionManagement.activateByEvent', 'onView:sample.component-state-hetzner', '', 0)
   if (activation.error) throw activation.error
 
   for (const title of ['Hetzner', 'Notes']) {
@@ -24,8 +24,7 @@ export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extensi
     // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- verifies the component state card, menu, or input interaction
     await activityBarItem.click()
     const components = await waitForState(
-      // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
-      async () => (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[],
+      async () => Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents'),
       (items) => items.some((item) => item.displayName === `${title} (extension)` && item.moduleId === 'ExtensionView' && item.editable),
       `an editable ${title} extension component`,
     )
@@ -46,7 +45,7 @@ export const test: Test = async ({ ActivityBar, Command, Editor, expect, Extensi
     await card.click()
     const selectedTabTitle = Locator('.MainTabSelected .TabTitle')
     await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
-    const state = await Editor.getTextAsJson()
+    const state = await Editor.getTextAsJson<any>()
     const { viewId } = state
     if (viewId !== `sample.component-state-${title.toLowerCase()}`) {
       throw new Error(`Expected the ${title} view state, got ${JSON.stringify(state)}`)

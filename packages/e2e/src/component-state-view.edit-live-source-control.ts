@@ -35,7 +35,7 @@ export const test: Test = async ({ Command, ComponentState, Developer, Editor, e
   await expect(selectedTabTitle).toHaveText(`${component.uid}.json`)
   const editor = Locator('.Editor')
   await expect(editor).toBeVisible()
-  const state = await Editor.getTextAsJson()
+  const state = await Editor.getTextAsJson<any>()
   const { id } = state
   if (id !== component.uid) {
     throw new Error(`Expected Source Control state id ${component.uid}, got ${id}`)

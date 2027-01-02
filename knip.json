@@ -14,7 +14,12 @@
         "src/startServerSavedState.ts"
       ],
       "project": ["src/**/*.ts"],
-      "ignoreDependencies": ["@lvce-editor/explorer-view", "@lvce-editor/source-control-worker", "@lvce-editor/status-bar-worker"]
+      "ignoreDependencies": [
+        "@lvce-editor/explorer-view",
+        "@lvce-editor/source-control-worker",
+        "@lvce-editor/status-bar-worker",
+        "@lvce-editor/test-worker-runtime"
+      ]
     },
     "packages/component-state-worker": {
       "entry": ["test/**/*.test.ts"],
